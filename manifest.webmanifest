@@ -1,6 +1,6 @@
 {
-  "name": "Mes papiers",
-  "short_name": "Mes papiers",
+  "name": "Plio",
+  "short_name": "Plio",
   "description": "Scanne tes courriers : l'appli les lit, les range et te rappelle les échéances.",
   "start_url": "./",
   "scope": "./",
