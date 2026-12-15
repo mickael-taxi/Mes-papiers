@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mes papiers">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Mes papiers</title>
+<style>
+:root{
+  --bg:#f6f6f7; --card:#fff; --ink:#0d0d0f; --sub:#6e6e73; --faint:#a1a1a6; --line:#ececef; --soft:#f1f1f3;
+  --late:#d92d20; --week:#f04438; --month:#f79009; --later:#12b76a; --none:#98a2b3; --wait:#2e90fa; --done:#12b76a;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+/* structure */
+.top{position:sticky;top:0;z-index:5;background:rgba(246,246,247,.86);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;display:flex;align-items:center;gap:10px;min-height:52px}
+.top .back{font-size:17px;color:var(--ink);display:flex;align-items:center;gap:2px;font-weight:500}
+.top .back svg{width:22px;height:22px}
+.top .sp{flex:1}
+.top .ico{width:36px;height:36px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--line)}
+.top .ico svg{width:18px;height:18px}
+main{padding:4px 20px calc(env(safe-area-inset-bottom) + 110px);max-width:680px;margin:0 auto}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.6px;margin:6px 0 2px;font-weight:750}
+.date{color:var(--sub);font-size:15px;margin-bottom:18px}.date::first-letter{text-transform:uppercase}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);font-weight:600;margin:26px 4px 10px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+
+/* carte chiffres */
+.hero{padding:20px}
+.hero .lbl{color:var(--sub);font-size:14px;font-weight:500}
+.hero .big{font-size:40px;font-weight:750;letter-spacing:-1.2px;margin:2px 0 4px}
+.hero .late{color:var(--late);font-size:14.5px;font-weight:600}
+.hero .ok{color:var(--done);font-size:14.5px;font-weight:600}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--soft);margin:16px 0 12px;gap:2px}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-direction:column;gap:9px}
+.leg button{display:flex;align-items:center;gap:9px;text-align:left;font-size:14.5px;color:var(--sub);width:100%}
+.leg b{color:var(--ink);font-weight:650;margin-left:auto}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.stat{padding:14px 12px}
+.stat .v{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.stat .k{font-size:12.5px;color:var(--sub);margin-top:2px}
+
+/* listes */
+.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--sub);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row .end{text-align:right;flex:none}
+.row .amt{font-weight:650;font-size:15.5px}
+.row .when{font-size:12.5px;font-weight:600;margin-top:2px}
+.row .chev{color:#c7c7cc;flex:none}
+.row .chev svg{width:16px;height:16px;display:block}
+.av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:#fee4e2;color:var(--late);margin-right:6px;vertical-align:1px}
+.empty{color:var(--sub);text-align:center;padding:28px 16px;font-size:15px}
+.more{display:block;width:100%;text-align:center;padding:13px;color:var(--ink);font-weight:600;font-size:15px;border-top:1px solid var(--line)}
+
+/* dossier : en-tête */
+.dhead{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.dhead .av{width:54px;height:54px;border-radius:16px;font-size:20px}
+.dhead h1{margin:0}
+.dhead .s{color:var(--sub);font-size:14.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo .card{padding:14px 16px}
+.duo .v{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.duo .k{font-size:13px;color:var(--sub)}
+.seg{display:flex;background:#e9e9ec;border-radius:11px;padding:3px;gap:2px;margin:16px 0 2px}
+.seg button{flex:1;padding:8px 4px;border-radius:9px;font-size:14px;font-weight:600;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.search{display:flex;align-items:center;gap:8px;background:#e9e9ec;border-radius:12px;padding:9px 12px;margin:4px 0 6px}
+.search svg{width:17px;height:17px;color:var(--sub);flex:none}
+.search input{border:0;background:none;outline:none;flex:1;font-size:16px;min-width:0}
+
+/* barre d'onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--faint);width:64px;padding-top:2px}
+.tab svg{width:25px;height:25px}
+.tab.on{color:var(--ink)}
+.scanbtn{width:58px;height:58px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-22px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.scanbtn svg{width:26px;height:26px}
+
+/* feuilles */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fd .18s}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:8px 20px calc(env(safe-area-inset-bottom) + 24px);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.grab{width:38px;height:5px;border-radius:9px;background:#d1d1d6;margin:0 auto 10px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes fd{from{opacity:0}}
+.sh{display:flex;align-items:center;margin-bottom:12px}
+.sh h2{font-size:22px;letter-spacing:-.3px;margin:0;flex:1}
+.x{width:32px;height:32px;border-radius:50%;background:#e5e5ea;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+.x svg{width:14px;height:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:15px 16px;font-weight:650;font-size:16.5px;background:var(--ink);color:#fff}
+.btn.sec{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.btn.red{background:#fff;color:var(--late);box-shadow:0 0 0 1px #fecdca}
+.btn:disabled{opacity:.45}
+.gap{height:10px}
+.note{color:var(--sub);font-size:13.5px;text-align:center;margin:10px 4px 0}
+
+/* fiche courrier */
+.dtop{text-align:center;padding:6px 0 14px}
+.dtop .org{color:var(--sub);font-size:14px;font-weight:500}
+.dtop .ttl{font-size:21px;font-weight:700;letter-spacing:-.3px;margin:2px 0 8px}
+.dtop .big{font-size:38px;font-weight:750;letter-spacing:-1px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:5px 11px;border-radius:99px;margin-top:8px}
+.info{padding:14px 16px;margin-bottom:10px}
+.info .k{font-size:12.5px;font-weight:650;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.info.act{background:#fffaeb}
+.info.err{background:#fef3f2}
+.statusbar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 14px}
+.statusbar button{background:var(--card);border-radius:12px;padding:10px 2px;font-size:12px;font-weight:650;color:var(--sub);box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;gap:5px}
+.statusbar button.on{color:#fff}
+.fields{overflow:hidden;margin-bottom:12px}
+.f{display:flex;align-items:center;gap:10px;padding:10px 16px;position:relative}
+.f+.f::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.f label{width:108px;flex:none;color:var(--sub);font-size:14.5px}
+.f input,.f select,.f textarea{flex:1;border:0;background:none;outline:none;font-size:16px;text-align:right;min-width:0;padding:4px 0}
+.f select{-webkit-appearance:none;appearance:none;text-align:right;text-align-last:right;color:var(--ink)}
+.f textarea{text-align:left;resize:none;min-height:44px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px}
+.thumbs a{flex:none;width:72px;height:96px;border-radius:10px;background:var(--soft) center/cover no-repeat;box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);text-decoration:none}
+.pages{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px}
+.pg{flex:none;width:96px;height:128px;border-radius:12px;background:var(--soft) center/cover no-repeat;box-shadow:0 0 0 1px var(--line);position:relative;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px;text-align:center}
+.pg .rm{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.addpg{flex:none;width:96px;height:128px;border-radius:12px;border:1.5px dashed #c7c7cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
+.addpg svg{width:24px;height:24px}
+.choice{display:flex;align-items:center;gap:14px;padding:16px;width:100%;text-align:left;cursor:pointer}
+.choice .av{background:var(--soft)}
+.choice .t{font-weight:650}
+.choice .s{color:var(--sub);font-size:13.5px}
+
+/* connexion */
+.login{max-width:400px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14vh) 24px 40px}
+.login .logo{width:64px;height:64px;border-radius:18px;margin-bottom:18px}
+.login h1{font-size:34px}
+.login p{color:var(--sub);margin:6px 0 26px}
+.login input{width:100%;border:0;background:var(--card);border-radius:14px;padding:15px 16px;font-size:16px;margin-bottom:10px;box-shadow:0 0 0 1px var(--line);outline:none}
+.msg{color:var(--late);font-size:14px;min-height:20px;margin:4px 2px 10px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;z-index:70;font-size:14.5px;max-width:88vw;text-align:center;animation:up .2s}
+.progress{padding:14px 16px;margin-bottom:14px;font-size:14.5px}
+.progress .track{height:6px;background:var(--soft);border-radius:99px;margin-top:10px;overflow:hidden}
+.progress .track i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.spin{display:inline-block;width:17px;height:17px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dosedit{display:flex;gap:8px;align-items:center;padding:8px 12px}
+.dosedit input{flex:1;border:0;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:16px;outline:none;min-width:0}
+.dosedit select{border:0;background:var(--soft);border-radius:10px;padding:10px 8px;font-size:15px}
+.dosedit button{width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--late);font-size:18px}
+
+/* mode scan */
+.scn{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;color:#fff}
+.scnT{padding:calc(env(safe-area-inset-top) + 14px) 16px 8px;font-weight:650;font-size:17px;text-align:center}.scnT small{display:block;font-weight:400;font-size:14px;opacity:.7;margin-top:2px}
+.scnA{flex:1;position:relative;touch-action:none;overflow:hidden}
+.scnA canvas,.scnA svg{position:absolute;left:0;top:0}
+.scnA polygon{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:2.5}
+.scnA i{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2.5px solid #fff;background:rgba(255,255,255,.25)}
+.scnB{display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px)}
+.scnB button{flex:1;border-radius:14px;padding:15px;font-weight:650;font-size:16px;background:#2c2c2e;color:#fff}
+.scnB .pri{flex:2;background:#fff;color:#000}
+</style>
+</head>
+<body>
+
+<!-- connexion -->
+<section id="login" class="login" hidden>
+  <img class="logo" src="../icon-192.png" alt="">
+  <h1>Mes papiers</h1>
+  <p>Scanne ton courrier. L'appli le lit, le range et te rappelle les échéances.</p>
+  <input id="lEmail" type="email" placeholder="E-mail" autocomplete="username" inputmode="email">
+  <input id="lPass" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <div id="lMsg" class="msg"></div>
+  <button id="lIn" class="btn">Se connecter</button>
+  <div class="gap"></div>
+  <button id="lUp" class="btn sec">Créer mon compte</button>
+</section>
+
+<!-- appli -->
+<section id="app" hidden>
+  <div class="top" id="top"></div>
+  <main id="view"></main>
+  <nav class="tabs">
+    <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+    <button class="tab" data-tab="due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Échéances</button>
+    <button class="scanbtn" id="bScan" aria-label="Scanner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button>
+    <button class="tab" data-tab="dos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dossiers</button>
+    <button class="tab" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+  </nav>
+</section>
+
+<input id="fileOne" type="file" accept="image/*,application/pdf" multiple hidden>
+<input id="fileMany" type="file" accept="image/*,application/pdf" multiple hidden>
+
+<div class="scn" id="scn" hidden><div class="scnT">Vérifie le cadrage<small>Glisse les coins si besoin</small></div><div class="scnA" id="scnA"><canvas id="scnC"></canvas><svg id="scnS"><polygon id="scnP"/></svg><i data-k="0"></i><i data-k="1"></i><i data-k="2"></i><i data-k="3"></i></div><div class="scnB"><button type="button" id="scnR">Reprendre</button><button type="button" class="pri" id="scnOk">Valider la page</button></div></div>
+<div id="sheetHost"></div>
+
+<script src="../supabase.min.js"></script>
+<script src="../config.js"></script>
+<script>
+const CONFIG = window.CONFIG;
+const sb = supabase.createClient(CONFIG.url, CONFIG.key);
+let user=null, dossiers=[], docs=[];
+let nav={tab:'home'};          // {tab, dos, cat, filter}
+let dueFilter='all', dosSeg='todo', query='';
+
+const CATS = ['Amende','URSSAF','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
+const CAT_LABEL = {'Amende':'Amendes','URSSAF':'URSSAF','Impôts / TVA':'Impôts & TVA','Banque / crédit':'Banque & crédits','Recouvrement / huissier':'Recouvrement & huissiers','Assurance':'Assurances','Santé':'Santé','Facture':'Factures','Administration':'Administration','Courrier divers':'Divers'};
+const STATUTS = {
+  a_traiter:{t:'À traiter', c:'#475467'},
+  paye:{t:'Payé', c:'#12b76a'},
+  conteste:{t:'Contesté', c:'#2e90fa'},
+  echeancier:{t:'Échéancier', c:'#7a5af8'},
+  classe:{t:'Classé', c:'#12b76a'}
+};
+const DEFAULT_DOS = [
+  {nom:'Perso', type:'perso', ordre:1},{nom:'Santé', type:'sante', ordre:2},{nom:'Taxi', type:'societe', ordre:3},
+  {nom:'EBM Environnement', type:'societe', ordre:4},{nom:'M26 Holding', type:'societe', ordre:5}
+];
+const PALETTE = [['#eef4ff','#3538cd'],['#fdf2fa','#c11574'],['#ecfdf3','#027a48'],['#fff6ed','#c4320a'],['#f4f3ff','#5925dc'],['#f0f9ff','#026aa2'],['#fefbe8','#a15c07']];
+const SVG = {
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  stack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4H7zM5 8h14v5H5zM3 14h18v7H3z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+/* ---------- outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t, ms=2600){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(), ms); }
+function todayISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function daysUntil(iso){ if(!iso) return null; const [y,m,d]=iso.split('-').map(Number); const a=new Date(y,m-1,d); const n=new Date(); const b=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.round((a-b)/86400000); }
+function fdate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+function fdateLong(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}); }
+function euros(n, dec=true){ if(n===null||n===undefined||n==='') return ''; return Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:dec?2:0,maximumFractionDigits:dec?2:0}); }
+function eurosK(n){ n=Number(n||0); return Number.isInteger(n)||n>=1000 ? euros(Math.round(n),false) : euros(n); }
+function normRef(r){ return String(r||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+const sum = (arr) => arr.reduce((s,d)=>s+(Number(d.montant)||0),0);
+
+/* état d'un courrier → couleur */
+function etat(doc){
+  if(doc.statut==='paye'||doc.statut==='classe') return {k:'regle', c:'var(--done)', t: STATUTS[doc.statut].t};
+  if(doc.statut==='conteste') return {k:'attente', c:'var(--wait)', t:'Contesté'};
+  if(doc.statut==='echeancier') return {k:'attente', c:'#7a5af8', t:'Échéancier'};
+  const n = daysUntil(doc.echeance);
+  if(n===null) return {k:'sansdate', c:'var(--none)', t:'Sans date'};
+  if(n<0) return {k:'retard', c:'var(--late)', t:`En retard · ${-n} j`};
+  if(n===0) return {k:'semaine', c:'var(--week)', t:"Aujourd'hui"};
+  if(n===1) return {k:'semaine', c:'var(--week)', t:'Demain'};
+  if(n<=7) return {k:'semaine', c:'var(--week)', t:`Dans ${n} jours`};
+  if(n<=30) return {k:'mois', c:'var(--month)', t:`Dans ${n} jours`};
+  return {k:'plustard', c:'var(--later)', t:`Le ${fdateLong(doc.echeance)}`};
+}
+const GROUPS = [
+  {k:'retard', t:'En retard', c:'var(--late)'},
+  {k:'semaine', t:'Cette semaine', c:'var(--week)'},
+  {k:'mois', t:'Sous 30 jours', c:'var(--month)'},
+  {k:'plustard', t:'Plus tard', c:'var(--later)'},
+  {k:'sansdate', t:'Sans date limite', c:'var(--none)'},
+  {k:'attente', t:'Contestés & échéanciers', c:'var(--wait)'}
+];
+const isOpen = d => etat(d).k!=='regle';
+const isDue = d => d.statut==='a_traiter' || d.statut==='echeancier';
+const rank = {retard:0, semaine:1, mois:2, plustard:3, sansdate:4, attente:5, regle:6};
+const byUrgency = (a,b)=>{ const ea=etat(a).k, eb=etat(b).k; if(rank[ea]!==rank[eb]) return rank[ea]-rank[eb]; return (a.echeance||'9999').localeCompare(b.echeance||'9999') || (b.created_at||'').localeCompare(a.created_at||''); };
+const dosOf = id => dossiers.find(d=>d.id===id);
+const dosName = id => (dosOf(id)||{}).nom || 'Non classé';
+function avatar(d, big){ const i = Math.max(0, dossiers.indexOf(d)); const [bg,fg] = d ? PALETTE[i%PALETTE.length] : ['#f2f4f7','#667085']; const ini = d ? (d.type==='sante'?'+':d.nom.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()) : '?'; return `<span class="av" style="background:${bg};color:${fg}">${esc(ini)}</span>`; }
+
+/* ---------- connexion ---------- */
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session){ user=session.user; await startApp(); } else $('#login').hidden=false;
+}
+$('#lIn').onclick = async ()=>{
+  $('#lMsg').textContent='';
+  const { data, error } = await sb.auth.signInWithPassword({ email:$('#lEmail').value.trim(), password:$('#lPass').value });
+  if(error){ $('#lMsg').textContent='E-mail ou mot de passe incorrect.'; return; }
+  user=data.user; $('#login').hidden=true; await startApp();
+};
+$('#lUp').onclick = async ()=>{
+  $('#lMsg').textContent='';
+  const email=$('#lEmail').value.trim(), password=$('#lPass').value;
+  if(!email||password.length<6){ $('#lMsg').textContent='E-mail et mot de passe de 6 caractères minimum.'; return; }
+  const { data, error } = await sb.auth.signUp({ email, password });
+  if(error){ $('#lMsg').textContent = /registered/i.test(error.message) ? 'Ce compte existe déjà : touche « Se connecter ».' : error.message; return; }
+  if(!data.session){ $('#lMsg').textContent='Compte créé. Touche « Se connecter ».'; return; }
+  user=data.user; $('#login').hidden=true; await startApp();
+};
+async function startApp(){
+  $('#app').hidden=false;
+  await loadAll();
+  if(!dossiers.length){ await sb.from('dossiers').insert(DEFAULT_DOS); await loadAll(); }
+  render();
+}
+async function loadAll(){
+  const [d1,d2] = await Promise.all([
+    sb.from('dossiers').select('*').order('ordre').order('created_at'),
+    sb.from('documents').select('*').order('created_at',{ascending:false})
+  ]);
+  if(d1.error||d2.error) toast('Connexion impossible. Vérifie ton réseau.');
+  dossiers=d1.data||[]; docs=d2.data||[];
+  try{ const n=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length; if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){}
+}
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ nav={tab:b.dataset.tab}; query=''; render(); scrollTo(0,0); });
+function go(n){ nav=n; render(); scrollTo(0,0); }
+function render(){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===nav.tab));
+  ({home:vHome, due:vDue, dos:vDos, set:vSet})[nav.tab]();
+}
+function setTop(html){ $('#top').innerHTML=html; }
+function backBtn(label, to){ return `<button class="back" id="bBack">${SVG.back}${esc(label)}</button>`; }
+function bindBack(to){ const b=$('#bBack'); if(b) b.onclick=()=>go(to); }
+
+/* une ligne de courrier */
+function docRow(d, showDos=true){
+  const e=etat(d);
+  const sub=[d.organisme, showDos?dosName(d.dossier_id):CAT_LABEL[d.categorie]||''].filter(Boolean).join(' · ');
+  return `<button class="row" data-doc="${d.id}">
+    <span class="dot" style="background:${e.c}"></span>
+    <span class="main"><div class="t">${esc(d.titre||'Courrier')}</div><div class="s">${d.doublon_de?'<span class="tag">Doublon ?</span>':''}${esc(sub)}</div></span>
+    <span class="end"><div class="amt num">${d.montant!=null?euros(d.montant):''}</div><div class="when" style="color:${e.c}">${esc(e.t)}</div></span>
+  </button>`;
+}
+function bindRows(root=document){ root.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>openDoc(b.dataset.doc)); }
+
+/* ---------- Accueil ---------- */
+function vHome(){
+  setTop(`<span class="sp"></span><button class="ico" id="tSearch" aria-label="Rechercher">${SVG.search}</button>`);
+  $('#tSearch').onclick=()=>go({tab:'dos', search:true});
+  const due = docs.filter(isDue);
+  const tot = sum(due), late = sum(due.filter(d=>etat(d).k==='retard'));
+  const seg = GROUPS.map(g=>({...g, t:g.k==='attente'?'Échéanciers en cours':g.t, v:sum(due.filter(d=>etat(d).k===g.k)), n:due.filter(d=>etat(d).k===g.k).length}));
+  const y = String(new Date().getFullYear());
+  const paidYear = sum(docs.filter(d=>d.statut==='paye' && (d.updated_at||d.created_at||'').startsWith(y)));
+  const openN = docs.filter(isOpen).length;
+  const weekN = docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length;
+  const urgent = docs.filter(d=>isOpen(d)).sort(byUrgency).slice(0,5);
+  const recent = docs.slice(0,4);
+  const dateTxt = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  $('#view').innerHTML = `
+    <div id="batch" class="card progress" hidden></div>
+    <h1>Mes papiers</h1><div class="date">${dateTxt}</div>
+    <div class="card hero">
+      <div class="lbl">Reste à payer</div>
+      <div class="big num">${euros(tot)}</div>
+      ${late>0?`<div class="late">dont ${euros(late)} en retard</div>`:`<div class="ok">${docs.length?'Rien en retard 👍':'Scanne ton premier courrier'}</div>`}
+      ${tot>0?`<div class="bar">${seg.filter(s=>s.v>0).map(s=>`<i style="width:${s.v/tot*100}%;background:${s.c}"></i>`).join('')}</div>
+      <div class="leg">${seg.filter(s=>s.n>0).map(s=>`<button data-due="${s.k}"><span class="dot" style="background:${s.c}"></span>${s.t}<b class="num">${s.v?eurosK(s.v):s.n+' courrier'+(s.n>1?'s':'')}</b></button>`).join('')}</div>`:''}
+    </div>
+    <div class="stats">
+      <div class="card stat"><div class="v num">${openN}</div><div class="k">À suivre</div></div>
+      <div class="card stat"><div class="v num" style="color:${weekN?'var(--late)':'inherit'}">${weekN}</div><div class="k">Urgents (7 j)</div></div>
+      <div class="card stat"><div class="v num">${eurosK(paidYear)}</div><div class="k">Payé en ${y}</div></div>
+    </div>
+    <h3>À traiter en priorité</h3>
+    <div class="card list">${urgent.length?urgent.map(d=>docRow(d)).join('')+(openN>5?`<button class="more" id="mAll">Tout voir (${openN})</button>`:''):`<div class="empty">Rien à traiter. Touche le bouton noir en bas pour scanner un courrier.</div>`}</div>
+    ${recent.length?`<h3>Derniers scannés</h3><div class="card list">${recent.map(d=>docRow(d)).join('')}</div>`:''}
+  `;
+  $('#view').querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>{ dueFilter=b.dataset.due; go({tab:'due'}); });
+  const m=$('#mAll'); if(m) m.onclick=()=>{ dueFilter='all'; go({tab:'due'}); };
+  bindRows($('#view'));
+}
+
+/* ---------- Échéances ---------- */
+function vDue(){
+  setTop(`<span class="sp"></span>`);
+  const open = docs.filter(isOpen).sort(byUrgency);
+  const chips = [{k:'all',t:'Tout'}, ...GROUPS.filter(g=>open.some(d=>etat(d).k===g.k))];
+  if(!chips.some(c=>c.k===dueFilter)) dueFilter='all';
+  const list = dueFilter==='all'? open : open.filter(d=>etat(d).k===dueFilter);
+  const groups = GROUPS.map(g=>({...g, items:list.filter(d=>etat(d).k===g.k)})).filter(g=>g.items.length);
+  $('#view').innerHTML = `
+    <h1>Échéances</h1><div class="date">${open.length} courrier${open.length>1?'s':''} à suivre · ${euros(sum(open.filter(isDue)))}</div>
+    <div class="seg" style="overflow-x:auto">${chips.map(c=>`<button data-f="${c.k}" class="${dueFilter===c.k?'on':''}" style="flex:none;padding:8px 12px">${c.t}</button>`).join('')}</div>
+    ${groups.length?groups.map(g=>`<h3><span class="dot" style="background:${g.c};margin-right:7px"></span>${g.t} · ${eurosK(sum(g.items.filter(isDue)))}</h3><div class="card list">${g.items.map(d=>docRow(d)).join('')}</div>`).join('')
+      :`<div class="card empty" style="margin-top:16px">Tout est à jour 👌</div>`}
+  `;
+  $('#view').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ dueFilter=b.dataset.f; vDue(); });
+  bindRows($('#view'));
+}
+
+/* ---------- Dossiers → sous-dossiers → courriers ---------- */
+function vDos(){
+  if(nav.cat!==undefined && nav.dos) return vCat();
+  if(nav.dos) return vOneDos();
+  setTop(`<span class="sp"></span><button class="ico" id="tAdd" aria-label="Gérer les dossiers">${SVG.plus}</button>`);
+  $('#tAdd').onclick=openDossiers;
+  const all = [...dossiers.map(d=>({d, items:docs.filter(x=>x.dossier_id===d.id)})), {d:null, items:docs.filter(x=>!x.dossier_id||!dosOf(x.dossier_id))}].filter(x=>x.d||x.items.length);
+  $('#view').innerHTML = `
+    <h1>Dossiers</h1><div class="date">${docs.length} courrier${docs.length>1?'s':''} rangé${docs.length>1?'s':''}</div>
+    <div class="search">${SVG.search}<input id="q" type="search" placeholder="Rechercher un courrier, une référence…" value="${esc(query)}"></div>
+    <div id="results"></div>
+    <div id="dlist">
+    <div class="card list" style="margin-top:12px">${all.map(({d,items})=>{
+      const due=items.filter(isDue), open=items.filter(isOpen).length, late=items.filter(x=>etat(x).k==='retard').length;
+      return `<button class="row" data-dos="${d?d.id:'none'}">${avatar(d)}
+        <span class="main"><div class="t">${esc(d?d.nom:'Non classé')}</div><div class="s">${open?`${open} à suivre`:'À jour'}${late?` · <span style="color:var(--late);font-weight:600">${late} en retard</span>`:''}</div></span>
+        <span class="end"><div class="amt num">${sum(due)?eurosK(sum(due)):''}</div></span><span class="chev">${SVG.chev}</span></button>`;}).join('')}
+    </div></div>`;
+  $('#view').querySelectorAll('[data-dos]').forEach(b=>b.onclick=()=>go({tab:'dos', dos:b.dataset.dos}));
+  const q=$('#q'); q.oninput=()=>{ query=q.value; searchResults(); };
+  if(nav.search){ nav.search=false; setTimeout(()=>q.focus(),50); }
+  searchResults();
+}
+function searchResults(){
+  const q=query.trim().toLowerCase(), box=$('#results'), dl=$('#dlist');
+  if(!q){ box.innerHTML=''; dl.hidden=false; return; }
+  const words=q.split(/\s+/);
+  const found=docs.filter(d=>{ const hay=[d.titre,d.organisme,d.reference,d.categorie,d.resume,d.note,dosName(d.dossier_id),d.montant,fdate(d.echeance),fdate(d.date_document)].join(' ').toLowerCase(); return words.every(w=>hay.includes(w)); }).sort(byUrgency);
+  dl.hidden=true;
+  box.innerHTML = found.length?`<h3>${found.length} résultat${found.length>1?'s':''}</h3><div class="card list">${found.map(d=>docRow(d)).join('')}</div>`:`<div class="empty">Aucun courrier trouvé.</div>`;
+  bindRows(box);
+}
+function dosItems(id){ return id==='none' ? docs.filter(x=>!x.dossier_id||!dosOf(x.dossier_id)) : docs.filter(x=>x.dossier_id===id); }
+function vOneDos(){
+  const d = nav.dos==='none'?null:dosOf(nav.dos);
+  setTop(backBtn('Dossiers')); bindBack({tab:'dos'});
+  const items = dosItems(nav.dos);
+  const due = items.filter(isDue), y=String(new Date().getFullYear());
+  const paid = sum(items.filter(x=>x.statut==='paye' && (x.updated_at||x.created_at||'').startsWith(y)));
+  const cats = CATS.map(c=>({c, items:items.filter(x=>(x.categorie||'Courrier divers')===c)})).filter(x=>x.items.length);
+  const urgent = items.filter(isOpen).sort(byUrgency);
+  $('#view').innerHTML = `
+    <div class="dhead">${avatar(d)}<div><h1>${esc(d?d.nom:'Non classé')}</h1><div class="s">${items.length} courrier${items.length>1?'s':''}</div></div></div>
+    <div class="duo"><div class="card"><div class="k">Reste à payer</div><div class="v num">${euros(sum(due))}</div></div>
+      <div class="card"><div class="k">Payé en ${y}</div><div class="v num">${euros(paid)}</div></div></div>
+    <div class="seg"><button data-s="todo" class="${dosSeg==='todo'?'on':''}">À suivre · ${urgent.length}</button><button data-s="folders" class="${dosSeg==='folders'?'on':''}">Sous-dossiers · ${cats.length}</button></div>
+    <div id="dbody"></div>`;
+  const body=$('#dbody');
+  if(dosSeg==='todo'){
+    body.innerHTML = urgent.length? `<div class="card list" style="margin-top:12px">${urgent.map(x=>docRow(x,false)).join('')}</div>` : `<div class="card empty" style="margin-top:12px">Rien à suivre dans ce dossier 👌</div>`;
+  } else {
+    body.innerHTML = cats.length? `<div class="card list" style="margin-top:12px">${cats.map(({c,items})=>{ const o=items.filter(isOpen).length; return `<button class="row" data-cat="${esc(c)}">
+        <span class="av" style="background:var(--soft);color:var(--sub)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+        <span class="main"><div class="t">${esc(CAT_LABEL[c]||c)}</div><div class="s">${items.length} courrier${items.length>1?'s':''}${o?` · ${o} à suivre`:''}</div></span>
+        <span class="end"><div class="amt num">${sum(items.filter(isDue))?eurosK(sum(items.filter(isDue))):''}</div></span><span class="chev">${SVG.chev}</span></button>`;}).join('')}</div>`
+      : `<div class="card empty" style="margin-top:12px">Pas encore de courrier ici.</div>`;
+    body.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>go({tab:'dos', dos:nav.dos, cat:b.dataset.cat}));
+  }
+  $('#view').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ dosSeg=b.dataset.s; vOneDos(); });
+  bindRows(body);
+}
+function vCat(){
+  const d = nav.dos==='none'?null:dosOf(nav.dos);
+  setTop(backBtn(d?d.nom:'Non classé')); bindBack({tab:'dos', dos:nav.dos});
+  const items = dosItems(nav.dos).filter(x=>(x.categorie||'Courrier divers')===nav.cat).sort(byUrgency);
+  const open = items.filter(isOpen), closed = items.filter(x=>!isOpen(x)).sort((a,b)=>(b.date_document||b.created_at||'').localeCompare(a.date_document||a.created_at||''));
+  $('#view').innerHTML = `
+    <h1>${esc(CAT_LABEL[nav.cat]||nav.cat)}</h1><div class="date">${esc(d?d.nom:'Non classé')} · ${items.length} courrier${items.length>1?'s':''}</div>
+    <div class="duo"><div class="card"><div class="k">Reste à payer</div><div class="v num">${euros(sum(items.filter(isDue)))}</div></div>
+      <div class="card"><div class="k">Déjà réglé</div><div class="v num">${euros(sum(items.filter(x=>x.statut==='paye')))}</div></div></div>
+    ${open.length?`<h3>À suivre</h3><div class="card list">${open.map(x=>docRow(x,false)).join('')}</div>`:''}
+    ${closed.length?`<h3>Réglés & classés</h3><div class="card list">${closed.map(x=>docRow(x,false)).join('')}</div>`:''}`;
+  bindRows($('#view'));
+}
+
+/* ---------- Réglages ---------- */
+function vSet(){
+  setTop(`<span class="sp"></span>`);
+  $('#view').innerHTML = `
+    <h1>Réglages</h1><div class="date">${esc(user&&user.email||'')}</div>
+    <div class="card list">
+      <button class="row" id="sDos">${avatar(dossiers[0])}<span class="main"><div class="t">Mes dossiers</div><div class="s">Sociétés, perso, santé</div></span><span class="chev">${SVG.chev}</span></button>
+      <button class="row" id="sMany"><span class="av" style="background:var(--soft)">${SVG.stack.replace('<svg','<svg width="20" height="20"')}</span><span class="main"><div class="t">Rattrapage</div><div class="s">Plusieurs courriers d'un coup</div></span><span class="chev">${SVG.chev}</span></button>
+    </div>
+    <h3>Les couleurs</h3>
+    <div class="card" style="padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;font-size:14.5px">
+      ${[['var(--late)','En retard'],['var(--week)','Sous 7 jours'],['var(--month)','Sous 30 jours'],['var(--later)','Plus tard'],['var(--none)','Sans date'],['var(--wait)','Contesté'],['#7a5af8','Échéancier'],['var(--done)','Payé / classé']].map(([c,t])=>`<div><span class="dot" style="background:${c};margin-right:8px"></span>${t}</div>`).join('')}
+    </div>
+    <div class="gap"></div><div class="gap"></div>
+    <button class="btn sec" id="sOut">Se déconnecter</button>`;
+  $('#sDos').onclick=openDossiers; $('#sMany').onclick=openMany;
+  $('#sOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+}
+
+/* ---------- feuilles ---------- */
+function sheet(title, html){
+  const bg=document.createElement('div'); bg.className='sheet-bg';
+  bg.innerHTML=`<div class="sheet"><div class="grab"></div>${title!==null?`<div class="sh"><h2>${title}</h2><button class="x" data-close>${SVG.x}</button></div>`:''}${html}</div>`;
+  bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
+  $('#sheetHost').appendChild(bg);
+  bg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>bg.remove());
+  return bg;
+}
+function openDossiers(){
+  const typeOpt = t => ['perso','societe','sante'].map(v=>`<option value="${v}" ${t===v?'selected':''}>${({perso:'Perso',societe:'Société',sante:'Santé'})[v]}</option>`).join('');
+  const s = sheet('Mes dossiers', `
+    <p style="color:var(--sub);font-size:14px;margin:0 0 12px">Mets le nom exact de tes sociétés : l'appli s'en sert pour ranger chaque courrier. Les sous-dossiers (Amendes, URSSAF, Impôts…) se créent tout seuls.</p>
+    <div class="card" id="dl">${dossiers.map(d=>`<div class="dosedit" data-id="${d.id}"><input value="${esc(d.nom)}"><select>${typeOpt(d.type)}</select><button data-del>−</button></div>`).join('')}</div>
+    <div class="gap"></div><button class="btn sec" id="dAdd">Ajouter un dossier</button>
+    <div class="gap"></div><button class="btn" id="dSave">Enregistrer</button>`);
+  const bindDel=()=>s.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const r=b.closest('.dosedit'), id=r.dataset.id; if(id&&docs.some(d=>d.dossier_id===id)){ toast('Ce dossier contient des courriers : déplace-les avant.'); return; } r.dataset.deleted='1'; r.hidden=true; });
+  s.querySelector('#dAdd').onclick=()=>{ const r=document.createElement('div'); r.className='dosedit'; r.innerHTML=`<input placeholder="Nom (ex. Feeling)"><select>${typeOpt('societe')}</select><button data-del>−</button>`; s.querySelector('#dl').appendChild(r); bindDel(); r.querySelector('input').focus(); };
+  bindDel();
+  s.querySelector('#dSave').onclick=async()=>{
+    let i=1;
+    for(const r of s.querySelectorAll('.dosedit')){
+      const id=r.dataset.id, nom=r.querySelector('input').value.trim(), type=r.querySelector('select').value;
+      if(r.dataset.deleted){ if(id) await sb.from('dossiers').delete().eq('id',id); continue; }
+      if(!nom) continue;
+      if(id) await sb.from('dossiers').update({nom,type,ordre:i}).eq('id',id); else await sb.from('dossiers').insert({nom,type,ordre:i});
+      i++;
+    }
+    s.remove(); await loadAll(); render(); toast('Dossiers enregistrés');
+  };
+}
+
+/* ---------- mode scan (repris de Trajeo, réglé pour le texte fin) ---------- */
+async function loadSrc(file){let img;try{img=await createImageBitmap(file)}catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+  const W=img.width,H=img.height,k=Math.min(1,3200/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+function grayOf(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,g=new Float32Array(c.width*c.height);for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=.299*d[i]+.587*d[i+1]+.114*d[i+2];return g}
+function detectQuad(src){
+  const W=src.width,H=src.height,k=Math.min(1,420/Math.max(W,H)),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k)),N=w*h;
+  const def=[[.03*W,.03*H],[.97*W,.03*H],[.97*W,.97*H],[.03*W,.97*H]];
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+  /* 3 indices par pixel : teinte chaude (r-b), (g-b), luminosité */
+  const F=[new Float32Array(N),new Float32Array(N),new Float32Array(N)];
+  for(let p=0,i=0;p<N;p++,i+=4){const r=d[i],g=d[i+1],b=d[i+2],m=(r+g+b)/3+1;F[0][p]=(r-b)/m*100;F[1][p]=(g-b)/m*100;F[2][p]=m/2.55}
+  const med=a=>{a.sort((u,v)=>u-v);return a[a.length>>1]||0};
+  const bwid=Math.max(2,Math.round(Math.min(w,h)*.04)),fb=[],fc=[];
+  for(let f=0;f<3;f++){const B=[],C=[];for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const p=y*w+xx;
+      if(y<bwid||y>=h-bwid||xx<bwid||xx>=w-bwid)B.push(F[f][p]);else if(y>h*.35&&y<h*.65&&xx>w*.35&&xx<w*.65)C.push(F[f][p])}
+    fb.push(med(B));fc.push(med(C))}
+  const wt=[1,1,.35],df=fb.map((v,f)=>(fc[f]-v)*wt[f]),mid=fb.map((v,f)=>(v+fc[f])/2);
+  if(Math.hypot(df[0],df[1],df[2])<2)return def;
+  let m=new Uint8Array(N);for(let p=0;p<N;p++){let v=0;for(let f=0;f<3;f++)v+=(F[f][p]-mid[f])*df[f];m[p]=v>0?1:0}
+  const morph=(a,ero)=>{const o=new Uint8Array(N);for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){let r=ero?1:0;
+      for(let dy=-1;dy<=1&&(ero?r:!r);dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,x2=xx+dx;const v=(yy<0||yy>=h||x2<0||x2>=w)?(ero?1:0):a[yy*w+x2];if(ero&&!v){r=0;break}if(!ero&&v){r=1;break}}
+      o[y*w+xx]=r}return o};
+  for(let i=0;i<2;i++)m=morph(m,true);for(let i=0;i<2;i++)m=morph(m,false);
+  for(let i=0;i<4;i++)m=morph(m,false);for(let i=0;i<4;i++)m=morph(m,true);
+  /* plus grande zone « feuille » */
+  const lab=new Int32Array(N).fill(-1),st=[];let bestN=0,bestL=-1,id=0;
+  for(let p=0;p<N;p++){if(lab[p]!==-1||!m[p])continue;let n=0;st.push(p);lab[p]=id;
+    while(st.length){const q=st.pop();n++;const xx=q%w,y=(q-xx)/w;
+      if(xx>0&&lab[q-1]===-1&&m[q-1]){lab[q-1]=id;st.push(q-1)}if(xx<w-1&&lab[q+1]===-1&&m[q+1]){lab[q+1]=id;st.push(q+1)}
+      if(y>0&&lab[q-w]===-1&&m[q-w]){lab[q-w]=id;st.push(q-w)}if(y<h-1&&lab[q+w]===-1&&m[q+w]){lab[q+w]=id;st.push(q+w)}}
+    if(n>bestN){bestN=n;bestL=id}id++}
+  if(bestL<0||bestN<.12*N||bestN>.985*N)return def;
+  /* enveloppe convexe puis quadrilatère d'aire maximale */
+  const pts=[];for(let y=0;y<h;y++){let a=-1,b=-1;for(let xx=0;xx<w;xx++)if(lab[y*w+xx]===bestL){if(a<0)a=xx;b=xx}if(a>=0){pts.push([a,y]);if(b!==a)pts.push([b,y])}}
+  pts.sort((u,v)=>u[0]-v[0]||u[1]-v[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const hull=lo.slice(0,-1).concat(up.slice(0,-1));if(hull.length<4)return def;
+  const area=q=>{let a=0;for(let i=0;i<4;i++){const[x1,y1]=q[i],[x2,y2]=q[(i+1)%4];a+=x1*y2-x2*y1}return Math.abs(a)/2};
+  const arg=f=>{let bi=0,bv=-Infinity;hull.forEach((p,i)=>{const v=f(p);if(v>bv){bv=v;bi=i}});return bi};
+  const idx=[arg(p=>-p[0]-p[1]),arg(p=>p[0]-p[1]),arg(p=>p[0]+p[1]),arg(p=>p[1]-p[0])];
+  for(let it=0;it<5;it++)for(let c=0;c<4;c++){let bA=-1,bj=idx[c];for(let j=0;j<hull.length;j++){const t=idx.slice();t[c]=j;const A=area(t.map(i=>hull[i]));if(A>bA){bA=A;bj=j}}idx[c]=bj}
+  let q=idx.map(i=>hull[i]);if(area(q)<.12*N)return def;
+  /* marge de sécurité : on élargit légèrement pour ne jamais couper le texte */
+  const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4;
+  return q.map(([px,py])=>[Math.min(W,Math.max(0,(cx+(px-cx)*1.025+.5)/k)),Math.min(H,Math.max(0,(cy+(py-cy)*1.025+.5)/k))])}
+function homog(from,to){/* résout H tel que to = H(from) */
+  const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=from[i],[u,v]=to[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  for(let c=0;c<8;c++){let m=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];[b[c],b[m]]=[b[m],b[c]];
+    for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+  return b.map((v,i)=>v/A[i][i]).concat([1])}
+function warpScan(src,q){
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let ow=Math.max(d(q[0],q[1]),d(q[3],q[2])),oh=Math.max(d(q[0],q[3]),d(q[1],q[2]));
+  const SC=Object.assign({max:2400,q:.82,w:.9,g:1.35,sh:.9},window.__SC||{});const k=SC.max/Math.max(ow,oh);ow=Math.round(ow*k);oh=Math.round(oh*k);
+  const Hm=homog([[0,0],[ow,0],[ow,oh],[0,oh]],q),W=src.width,H=src.height,g=grayOf(src),o=new Float32Array(ow*oh);
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const z=Hm[6]*x+Hm[7]*y+1;let u=(Hm[0]*x+Hm[1]*y+Hm[2])/z,v=(Hm[3]*x+Hm[4]*y+Hm[5])/z;
+    u=Math.min(W-1.001,Math.max(0,u));v=Math.min(H-1.001,Math.max(0,v));const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i=y0*W+x0;
+    o[y*ow+x]=(g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+W]*(1-fx)+g[i+W+1]*fx)*fy}
+  /* renforcement de la netteté (masque flou) */
+  if(SC.sh>0){const bl=new Float32Array(ow*oh);for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){let t=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=oh)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=ow)continue;t+=o[yy*ow+xx];n++}}bl[y*ow+x]=t/n}
+    for(let i=0;i<o.length;i++)o[i]=Math.max(0,Math.min(255,o[i]+SC.sh*(o[i]-bl[i])))}
+  /* effet scan : fond estimé localement (ombres), papier blanc, texte noir */
+  const B=24,bw=Math.ceil(ow/B),bh=Math.ceil(oh/B),bg=new Float32Array(bw*bh);
+  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const vals=[];for(let y=by*B;y<Math.min(oh,by*B+B);y+=3)for(let x=bx*B;x<Math.min(ow,bx*B+B);x+=3)vals.push(o[y*ow+x]);vals.sort((a,b)=>a-b);bg[by*bw+bx]=vals[Math.floor(vals.length*.9)]||255}
+  const bg2=new Float32Array(bw*bh);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let m=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=Math.min(bh-1,Math.max(0,y+dy)),xx=Math.min(bw-1,Math.max(0,x+dx));m=Math.max(m,bg[yy*bw+xx])}bg2[y*bw+x]=m}
+  const c=document.createElement('canvas');c.width=ow;c.height=oh;const cx=c.getContext('2d'),id=cx.createImageData(ow,oh),a=id.data;
+  for(let y=0;y<oh;y++){const gy=Math.min(bh-1.001,Math.max(0,y/B-.5)),y0=gy|0,fy=gy-y0;
+    for(let x=0;x<ow;x++){const gx=Math.min(bw-1.001,Math.max(0,x/B-.5)),x0=gx|0,fx=gx-x0,j=y0*bw+x0;
+      const b=(bg2[j]*(1-fx)+bg2[j+1]*fx)*(1-fy)+(bg2[j+bw]*(1-fx)+bg2[j+bw+1]*fx)*fy;
+      let v=Math.min(1,o[y*ow+x]/Math.max(40,b));v=v>SC.w?255:Math.pow(v/SC.w,SC.g)*255;const p=(y*ow+x)*4;a[p]=a[p+1]=a[p+2]=v;a[p+3]=255}}
+  cx.putImageData(id,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',SC.q))}
+
+let scan=null, drag=null;
+function scanPage(file){
+  return new Promise(async (resolve)=>{
+    const src=await loadSrc(file); scan={src, q:detectQuad(src), resolve};
+    $('#scn').hidden=false; await new Promise(r=>requestAnimationFrame(r)); drawScan();
+  });
+}
+function drawScan(){if(!scan)return;const A=$('#scnA'),aw=A.clientWidth,ah=A.clientHeight,{src}=scan,k=Math.min((aw-40)/src.width,(ah-40)/src.height),dw=src.width*k,dh=src.height*k,ox=(aw-dw)/2,oy=(ah-dh)/2;
+  scan.k=k;scan.ox=ox;scan.oy=oy;const c=$('#scnC');c.width=Math.round(dw);c.height=Math.round(dh);c.style.left=ox+'px';c.style.top=oy+'px';c.style.width=dw+'px';c.style.height=dh+'px';c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const sv=$('#scnS');sv.setAttribute('width',aw);sv.setAttribute('height',ah);placeScan()}
+function placeScan(){const{q,k,ox,oy}=scan;const pts=q.map(([x,y])=>[ox+x*k,oy+y*k]);$('#scnP').setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+  for(const el of $('#scnA').querySelectorAll('i')){const p=pts[+el.dataset.k];el.style.left=p[0]+'px';el.style.top=p[1]+'px'}}
+$('#scnA').addEventListener('pointerdown',e=>{if(!scan)return;const r=$('#scnA').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=60;
+  scan.q.forEach(([qx,qy],i)=>{const dd=Math.hypot(scan.ox+qx*scan.k-x,scan.oy+qy*scan.k-y);if(dd<bd){bd=dd;best=i}});if(best<0)return;drag=best;$('#scnA').setPointerCapture(e.pointerId);e.preventDefault()});
+$('#scnA').addEventListener('pointermove',e=>{if(drag==null)return;const r=$('#scnA').getBoundingClientRect(),{src,k,ox,oy}=scan;
+  scan.q[drag]=[Math.min(src.width,Math.max(0,(e.clientX-r.left-ox)/k)),Math.min(src.height,Math.max(0,(e.clientY-r.top-oy)/k))];placeScan()});
+for(const t of['pointerup','pointercancel'])$('#scnA').addEventListener(t,()=>{drag=null});
+window.addEventListener('resize',()=>{if(scan&&!$('#scn').hidden)drawScan()});
+$('#scnR').onclick=()=>{ const r=scan&&scan.resolve; scan=null; $('#scn').hidden=true; r&&r('retake'); };
+$('#scnOk').onclick=async()=>{ if(!scan) return; const b=$('#scnOk'); b.disabled=true; b.textContent='Scan en cours…';
+  await new Promise(r=>setTimeout(r,30));
+  let blob=null; try{ blob=await warpScan(scan.src,scan.q); }catch(e){ console.error(e); }
+  const r=scan.resolve; scan=null; $('#scn').hidden=true; b.disabled=false; b.textContent='Valider la page'; r(blob); };
+/* Scan automatique (rattrapage) : même traitement, sans écran de vérification */
+async function autoScan(file){ const src=await loadSrc(file); return warpScan(src, detectQuad(src)); }
+
+
+
+/* ---------- images ---------- */
+async function compress(file){
+  if(file.type==='application/pdf') return { blob:file, ext:'pdf', mime:'application/pdf' };
+  let img; try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ img=await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=URL.createObjectURL(file); }); }
+  const k=Math.min(1,2400/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return { blob: await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)), ext:'jpg', mime:'image/jpeg' };
+}
+const toB64 = blob => new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+
+/* ---------- scanner un courrier ---------- */
+let pending=[];
+$('#bScan').onclick=()=>{ pending=[]; openScan(); };
+function openScan(){
+  const s = sheet('Nouveau courrier', `
+    <div class="pages" id="pgs"></div>
+    <button class="btn" id="sGo" disabled>Lire et ranger</button>
+    <p class="note">Photographie toutes les pages du courrier, recto et verso.</p>
+    <div class="gap"></div>
+    <div class="card"><label class="choice" id="cMany">${'<span class="av">'+SVG.stack.replace('<svg','<svg width="20" height="20"')+'</span>'}<span><div class="t">Plusieurs courriers d'un coup</div><div class="s">Rattrapage : 1 photo = 1 courrier</div></span></label></div>`);
+  const draw=()=>{
+    s.querySelector('#pgs').innerHTML = pending.map((p,i)=> p.mime==='application/pdf'
+      ? `<div class="pg">PDF<br>${esc(p.name)}<button class="rm" data-rm="${i}">×</button></div>`
+      : `<div class="pg" style="background-image:url(${p.url})"><button class="rm" data-rm="${i}">×</button></div>`).join('') +
+      `<label class="addpg" for="fileOne">${SVG.cam}${pending.length?'Ajouter<br>une page':'Prendre<br>en photo'}</label>`;
+    s.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ pending.splice(+b.dataset.rm,1); draw(); });
+    s.querySelector('#sGo').disabled=!pending.length;
+  };
+  s.querySelector('#cMany').onclick=()=>{ s.remove(); $('#fileMany').click(); };
+  $('#fileOne').onchange = async e=>{
+    const files=[...e.target.files]; e.target.value='';
+    for(const f of files){
+      if(f.type==='application/pdf'){ const c=await compress(f); pending.push({...c,name:f.name}); continue; }
+      let blob; try{ blob=await scanPage(f); }catch(err){ console.error(err); blob=(await compress(f)).blob; }
+      if(blob==='retake'){ draw(); $('#fileOne').click(); return; }
+      if(!blob){ toast('Scan impossible, réessaie.'); continue; }
+      pending.push({ blob, ext:'jpg', mime:'image/jpeg', name:f.name, url:URL.createObjectURL(blob) });
+    }
+    draw();
+  };
+  s.querySelector('#sGo').onclick=async()=>{
+    const b=s.querySelector('#sGo'); b.disabled=true; b.innerHTML='<span class="spin"></span> Lecture en cours…';
+    try{ const id=await processCourrier(pending); s.remove(); await loadAll(); render(); openDoc(id,true); }
+    catch(err){ console.error(err); b.disabled=false; b.textContent='Réessayer'; toast('Envoi impossible. Vérifie ta connexion.'); }
+  };
+  draw();
+}
+function openMany(){
+  const s = sheet('Rattrapage', `<p style="margin:0 0 6px">Choisis plusieurs photos d'un coup : <b>chaque photo = un courrier</b>. L'appli les scanne, les lit et les range toute seule.</p>
+    <p style="color:var(--sub);font-size:14px;margin:0 0 16px">Pour un courrier de plusieurs pages, prends seulement la 1ʳᵉ page, ou utilise le scan normal.</p>
+    <button class="btn" id="mGo">Choisir les photos</button>`);
+  s.querySelector('#mGo').onclick=()=>{ s.remove(); $('#fileMany').click(); };
+}
+$('#fileMany').onchange = async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
+  nav={tab:'home'}; render();
+  let ok=0, ko=0;
+  for(let i=0;i<files.length;i++){
+    const box=$('#batch'); if(box){ box.hidden=false; box.innerHTML=`Lecture du courrier ${i+1} sur ${files.length}… garde l'appli ouverte.<div class="track"><i style="width:${Math.round(i/files.length*100)}%"></i></div>`; }
+    try{ let c; if(files[i].type==='application/pdf') c=await compress(files[i]); else { try{ c={blob:await autoScan(files[i]),ext:'jpg',mime:'image/jpeg'}; }catch(_){ c=await compress(files[i]); } }
+      await processCourrier([c]); ok++; await loadAll(); render(); }
+    catch(err){ console.error(err); ko++; }
+  }
+  await loadAll(); render(); toast(`${ok} courrier${ok>1?'s':''} rangé${ok>1?'s':''}${ko?` · ${ko} en erreur`:''}`, 4000);
+};
+
+/* ---------- envoi + lecture IA ---------- */
+async function processCourrier(pages){
+  const { data:row, error } = await sb.from('documents').insert({ titre:'Lecture en cours…', statut:'a_traiter' }).select().single();
+  if(error) throw error;
+  const paths=[];
+  for(let i=0;i<pages.length;i++){
+    const p=pages[i], path=`${user.id}/${row.id}/${i+1}.${p.ext}`;
+    const up=await sb.storage.from('scans').upload(path, p.blob, { contentType:p.mime, upsert:true });
+    if(up.error) throw up.error; paths.push(path);
+  }
+  let patch={ fichiers:paths, titre:'Courrier à compléter' }, iaErr=null;
+  try{ Object.assign(patch, await readIA(pages,row.id)); }catch(e){ console.warn(e); iaErr=String(e.message||e); }
+  await sb.from('documents').update(patch).eq('id',row.id);
+  if(iaErr) sessionStorage.setItem('noia_'+row.id, iaErr);
+  return row.id;
+}
+async function callIA(payload){
+  let last;
+  for(let essai=0; essai<2; essai++){
+    try{
+      const { data:ia, error } = await sb.functions.invoke('lire-courrier',{ body:payload });
+      if(error){ let msg=error.message; try{ const j=await error.context.json(); if(j&&j.error) msg=j.error; }catch(_){} throw new Error(msg); }
+      if(!ia||ia.error) throw new Error((ia&&ia.error)||'Réponse vide');
+      return ia;
+    }catch(e){ last=e; await new Promise(r=>setTimeout(r,1500)); }
+  }
+  throw last;
+}
+async function readIA(pages, id){
+  const payload={ today:todayISO(), dossiers:dossiers.map(d=>({id:d.id,nom:d.nom,type:d.type})), pages:[] };
+  for(const p of pages) payload.pages.push({ type:p.mime==='application/pdf'?'pdf':'image', data:await toB64(p.blob) });
+  const ia=await callIA(payload);
+  const num = v => typeof v==='number'? v : (v!=null && !isNaN(parseFloat(String(v).replace(/\s/g,'').replace(',','.'))) ? parseFloat(String(v).replace(/\s/g,'').replace(',','.')) : null);
+  const patch={
+    titre:ia.titre||'Courrier', organisme:ia.organisme||null, categorie:CATS.includes(ia.categorie)?ia.categorie:'Courrier divers',
+    dossier_id:dossiers.some(d=>d.id===ia.dossier_id)?ia.dossier_id:null, reference:ia.reference||null, montant:num(ia.montant),
+    date_document:validDate(ia.date_document), echeance:validDate(ia.echeance), resume:ia.resume||null, action:ia.action||null,
+    statut:ia.rien_a_faire?'classe':'a_traiter'
+  };
+  patch.empreinte=normRef(patch.reference)||null;
+  const dup=findDuplicate({...patch,id}); patch.doublon_de=dup?dup.id:null;
+  return patch;
+}
+async function relire(d){
+  const pages=[];
+  for(const p of (d.fichiers||[])){ const { data, error } = await sb.storage.from('scans').download(p); if(error) throw error; pages.push({ blob:data, mime:p.endsWith('.pdf')?'application/pdf':'image/jpeg' }); }
+  if(!pages.length) throw new Error('Aucune photo');
+  await sb.from('documents').update(await readIA(pages,d.id)).eq('id',d.id);
+}
+function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:null; }
+function findDuplicate(d){
+  const ref=normRef(d.reference);
+  return docs.find(o=>{ if(o.id===d.id) return false;
+    if(ref&&ref.length>=5&&normRef(o.reference)===ref) return true;
+    if(d.organisme&&o.organisme&&d.montant!=null&&o.montant!=null&&d.date_document&&o.date_document) return o.organisme.toLowerCase()===d.organisme.toLowerCase()&&Number(o.montant)===Number(d.montant)&&o.date_document===d.date_document;
+    return false; });
+}
+
+/* ---------- fiche d'un courrier ---------- */
+function openDoc(id, fresh){
+  const d=docs.find(x=>x.id===id); if(!d) return;
+  const noIA=sessionStorage.getItem('noia_'+id), dup=d.doublon_de?docs.find(x=>x.id===d.doublon_de):null, e=etat(d);
+  const s = sheet(null, `
+    <div class="sh"><span style="flex:1;color:var(--sub);font-size:14px;font-weight:600">${fresh?(noIA?'Courrier enregistré':'✓ Courrier rangé'):esc(dosName(d.dossier_id))+' · '+esc(CAT_LABEL[d.categorie]||'')}</span><button class="x" data-close>${SVG.x}</button></div>
+    <div class="dtop">
+      ${d.organisme?`<div class="org">${esc(d.organisme)}</div>`:''}
+      <div class="ttl">${esc(d.titre||'Courrier')}</div>
+      ${d.montant!=null?`<div class="big num">${euros(d.montant)}</div>`:''}
+      <div><span class="pill" style="background:color-mix(in srgb, ${e.c} 14%, white);color:${e.c}"><span class="dot" style="background:${e.c}"></span>${esc(e.t)}${d.echeance&&isOpen(d)?` · ${fdate(d.echeance)}`:''}</span></div>
+    </div>
+    ${dup?`<div class="card info err"><div class="k">Doublon probable</div>Ressemble à « ${esc(dup.titre)} »${dup.date_document?' du '+fdate(dup.date_document):''}.<div class="gap"></div><div style="display:flex;gap:8px"><button class="btn red" id="dDel2" style="padding:11px">Supprimer</button><button class="btn sec" id="dKeep" style="padding:11px">Garder</button></div></div>`:''}
+    ${(noIA||!d.resume)?`<div class="card info err"><div class="k">${noIA?'Lecture automatique échouée':'Pas encore lu'}</div>Relance la lecture, ou remplis les infos à la main.${noIA?`<div style="font-size:12px;color:var(--sub);margin-top:6px">${esc(noIA)}</div>`:''}<div class="gap"></div><button class="btn" id="dRelire" style="padding:12px">Relire avec l'IA</button></div>`:''}
+    ${d.resume?`<div class="card info"><div class="k">En bref</div>${esc(d.resume)}</div>`:''}
+    ${d.action&&isOpen(d)?`<div class="card info act"><div class="k">À faire</div>${esc(d.action)}</div>`:''}
+    <div class="statusbar" id="st">${Object.entries(STATUTS).map(([k,v])=>`<button data-k="${k}"><span class="dot" style="background:${v.c}"></span>${v.t}</button>`).join('')}</div>
+    <div class="card fields">
+      <div class="f"><label>Titre</label><input id="fT" value="${esc(d.titre)}"></div>
+      <div class="f"><label>Montant</label><input id="fM" inputmode="decimal" placeholder="0,00 €" value="${d.montant!=null?String(d.montant).replace('.',','):''}"></div>
+      <div class="f"><label>Date limite</label><input id="fE" type="date" value="${d.echeance||''}"></div>
+      <div class="f"><label>Dossier</label><select id="fD"><option value="">Non classé</option>${dossiers.map(x=>`<option value="${x.id}" ${x.id===d.dossier_id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>
+      <div class="f"><label>Sous-dossier</label><select id="fC">${CATS.map(c=>`<option value="${esc(c)}" ${c===(d.categorie||'Courrier divers')?'selected':''}>${esc(CAT_LABEL[c])}</option>`).join('')}</select></div>
+      <div class="f"><label>Organisme</label><input id="fO" value="${esc(d.organisme)}"></div>
+      <div class="f"><label>Référence</label><input id="fR" value="${esc(d.reference)}"></div>
+      <div class="f"><label>Date courrier</label><input id="fDd" type="date" value="${d.date_document||''}"></div>
+      <div class="f"><label>Note</label><textarea id="fN" rows="2" placeholder="Ex. payé par virement le 16/12">${esc(d.note)}</textarea></div>
+    </div>
+    <div class="thumbs" id="th">${(d.fichiers||[]).map(()=>'<a>…</a>').join('')}</div>
+    <button class="btn" id="dSave">Enregistrer</button>
+    <div class="gap"></div>
+    <button class="btn red" id="dDel">Supprimer ce courrier</button>`);
+  let statut=d.statut;
+  const paint=()=>s.querySelectorAll('#st button').forEach(b=>{ const on=b.dataset.k===statut, c=STATUTS[b.dataset.k].c; b.classList.toggle('on',on); b.style.background=on?c:''; b.querySelector('.dot').style.background=on?'#fff':c; });
+  s.querySelectorAll('#st button').forEach(b=>b.onclick=()=>{ statut=b.dataset.k; paint(); });
+  paint();
+  (d.fichiers||[]).forEach(async(p,i)=>{ const { data } = await sb.storage.from('scans').createSignedUrl(p,3600); const a=s.querySelectorAll('#th a')[i]; if(!a||!data) return; a.href=data.signedUrl; a.target='_blank'; if(p.endsWith('.pdf')) a.textContent='PDF'; else { a.textContent=''; a.style.backgroundImage=`url(${data.signedUrl})`; } });
+  s.querySelector('#dSave').onclick=async()=>{
+    const m=s.querySelector('#fM').value.replace(/[\s€]/g,'').replace(',','.');
+    const patch={ statut, titre:s.querySelector('#fT').value.trim()||'Courrier', echeance:s.querySelector('#fE').value||null, montant:m===''?null:(isNaN(+m)?null:+m),
+      dossier_id:s.querySelector('#fD').value||null, categorie:s.querySelector('#fC').value, organisme:s.querySelector('#fO').value.trim()||null,
+      reference:s.querySelector('#fR').value.trim()||null, date_document:s.querySelector('#fDd').value||null, note:s.querySelector('#fN').value.trim()||null, updated_at:new Date().toISOString() };
+    patch.empreinte=normRef(patch.reference)||null;
+    const { error } = await sb.from('documents').update(patch).eq('id',id);
+    if(error){ toast('Enregistrement impossible'); return; }
+    sessionStorage.removeItem('noia_'+id); s.remove(); await loadAll(); render(); toast('Enregistré');
+  };
+  const del=async()=>{ if(!confirm('Supprimer définitivement ce courrier et ses photos ?')) return;
+    if((d.fichiers||[]).length) await sb.storage.from('scans').remove(d.fichiers);
+    await sb.from('documents').delete().eq('id',id); s.remove(); await loadAll(); render(); toast('Supprimé'); };
+  s.querySelector('#dDel').onclick=del;
+  if(dup){ s.querySelector('#dDel2').onclick=del; s.querySelector('#dKeep').onclick=async()=>{ await sb.from('documents').update({doublon_de:null}).eq('id',id); s.remove(); await loadAll(); render(); toast('Gardé'); }; }
+  const rb=s.querySelector('#dRelire');
+  if(rb) rb.onclick=async()=>{ rb.disabled=true; rb.innerHTML='<span class="spin"></span> Lecture en cours…';
+    try{ await relire(d); sessionStorage.removeItem('noia_'+id); s.remove(); await loadAll(); render(); openDoc(id,true); }
+    catch(err){ console.error(err); sessionStorage.setItem('noia_'+id,String(err.message||err)); s.remove(); await loadAll(); render(); openDoc(id); toast('Toujours impossible. Envoie-moi une capture.'); } };
+}
+
+/* ---------- démarrage ---------- */
+document.addEventListener('visibilitychange', async()=>{ if(!document.hidden&&user){ await loadAll(); render(); } });
+boot();
+</script>
+</body>
+</html>
