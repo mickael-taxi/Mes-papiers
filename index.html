@@ -3,141 +3,274 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#f6f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mes papiers">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Plio">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Mes papiers</title>
+<title>Plio</title>
 <style>
 :root{
-  --bg:#f3f4f7; --card:#fff; --ink:#14213d; --muted:#6b7280; --line:#e5e7eb;
-  --navy:#14213d; --accent:#2f6fed;
-  --late:#9b1c1c; --red:#e02424; --orange:#f59e0b; --later:#0e9f6e; --grey:#9ca3af; --blue:#3f83f8; --green:#057a55;
+  --bg:#f6f6f7; --card:#fff; --ink:#0d0d0f; --inv:#fff; --sub:#6e6e73; --faint:#a1a1a6; --line:#ececef; --soft:#f1f1f3; --seg:#e9e9ec;
+  --topbg:rgba(246,246,247,.86); --tabbg:rgba(255,255,255,.9); --act:#fffaeb; --err:#fef3f2; --tagbg:#fee4e2; --shadow:0 1px 2px rgba(16,24,40,.04);
+  --late:#d92d20; --week:#f04438; --month:#f79009; --later:#12b76a; --none:#98a2b3; --wait:#2e90fa; --plan:#7a5af8; --done:#12b76a;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1c1c1e; --ink:#f5f5f7; --inv:#000; --sub:#98989f; --faint:#636366; --line:#2c2c2e; --soft:#2c2c2e; --seg:#1c1c1e;
+    --topbg:rgba(0,0,0,.78); --tabbg:rgba(22,22,24,.9); --act:#2a2313; --err:#2c1614; --tagbg:#3d1714; --shadow:none;
+    --late:#ff453a; --week:#ff6b5e; --month:#ff9f0a; --later:#30d158; --none:#8e8e93; --wait:#0a84ff; --plan:#9b87ff; --done:#30d158; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-.hidden,[hidden]{display:none!important}
-header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
-header h1{font-size:20px;margin:0;flex:1;letter-spacing:.2px}
-header button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
-main{padding:14px 14px 130px;max-width:720px;margin:0 auto}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.tile{border:0;border-radius:14px;padding:10px 8px;color:#fff;text-align:left;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.tile b{font-size:26px;line-height:1}
-.tile span{font-size:12.5px;font-weight:600;opacity:.95}
-.tile.on{outline:3px solid var(--ink);outline-offset:2px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14.5px;white-space:nowrap}
-.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:#fff;margin-bottom:12px}
-.list{display:flex;flex-direction:column;gap:9px}
-.doc{display:flex;background:var(--card);border-radius:14px;overflow:hidden;border:0;text-align:left;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.06);width:100%}
-.doc .bar{width:7px;flex:none}
-.doc .body{flex:1;padding:11px 12px;min-width:0}
-.doc .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.doc .s{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.doc .r{padding:11px 12px 11px 0;text-align:right;flex:none;display:flex;flex-direction:column;justify-content:center;gap:3px}
-.doc .m{font-weight:700}
-.pill{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
-.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:#fde8e8;color:var(--late);margin-left:6px}
-.empty{text-align:center;color:var(--muted);padding:40px 10px}
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:6;border:0;background:var(--accent);color:#fff;font-weight:700;font-size:18px;border-radius:999px;padding:16px 28px;box-shadow:0 6px 18px rgba(47,111,237,.45);display:flex;align-items:center;gap:10px;white-space:nowrap}
-.sheet-bg{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 22px)}
-.sheet h2{margin:0 0 12px;font-size:20px;display:flex;align-items:center;gap:8px}
-.sheet h2 .x{margin-left:auto;border:0;background:var(--bg);border-radius:999px;width:36px;height:36px;font-size:18px}
-.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:650;font-size:16px;width:100%;background:var(--accent);color:#fff}
-.btn.sec{background:var(--bg);color:var(--ink)}
-.btn.danger{background:#fde8e8;color:var(--late)}
-.btn:disabled{opacity:.5}
-.row{display:flex;gap:8px}
-.row>*{flex:1}
-label.f{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:10px 0 4px}
-.in{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:16px}
-textarea.in{min-height:70px;resize:vertical}
-.pages{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
-.pages .pg{flex:none;width:92px;height:122px;border-radius:10px;background:#eef0f4 center/cover no-repeat;border:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);text-align:center;padding:4px}
-.pages .pg button{position:absolute;top:-6px;right:-6px;border:0;background:var(--late);color:#fff;border-radius:999px;width:24px;height:24px;font-size:13px}
-.addpg{flex:none;width:92px;height:122px;border-radius:10px;border:2px dashed #c3c8d4;background:#fff;color:var(--accent);font-weight:700;font-size:14px}
-.status{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
-.status button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;font-weight:650;font-size:14.5px}
-.status button.on{color:#fff}
-.box{border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
-.box.ia{background:#eef4ff}
-.box.warn{background:#fff4e5}
-.box.dup{background:#fde8e8}
-.box b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;color:var(--muted)}
-.thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
-.thumbs a{flex:none;width:84px;height:112px;border-radius:10px;background:#eef0f4 center/cover no-repeat;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-decoration:none}
-.login{max-width:420px;margin:12vh auto 0;padding:0 20px}
-.login h1{font-size:30px;margin:0 0 4px}
-.login p{color:var(--muted);margin:0 0 22px}
-.msg{color:var(--late);font-size:14px;min-height:20px;margin:8px 0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;z-index:40;font-size:15px;max-width:90vw;text-align:center}
-.progress{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14.5px}
-.progress .track{height:8px;background:var(--bg);border-radius:99px;margin-top:8px;overflow:hidden}
-.progress .track i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
-.dosrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-.dosrow input{flex:1}
-.dosrow select{width:110px}
-.dosrow button{border:0;background:var(--bg);border-radius:10px;padding:10px 12px}
-.menu a,.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 4px;border-bottom:1px solid var(--line);font-size:16.5px;color:var(--ink);text-decoration:none}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px;margin-top:6px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
-.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:active{opacity:.7}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+/* structure */
+.top{position:sticky;top:0;z-index:5;background:var(--topbg);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;display:flex;align-items:center;gap:10px;min-height:52px}
+.top .back{font-size:17px;display:flex;align-items:center;gap:2px;font-weight:500}
+.top .back svg{width:22px;height:22px}
+.top .sp{flex:1}
+.top .ico{width:36px;height:36px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--line)}
+.top .ico svg{width:18px;height:18px}
+main{padding:4px 20px calc(env(safe-area-inset-bottom) + 120px);max-width:680px;margin:0 auto}
+main.in-r{animation:inR .28s cubic-bezier(.2,.8,.2,1)}
+main.in-l{animation:inL .28s cubic-bezier(.2,.8,.2,1)}
+main.in-f{animation:inF .2s ease-out}
+@keyframes inR{from{transform:translateX(38px);opacity:0}}
+@keyframes inL{from{transform:translateX(-38px);opacity:0}}
+@keyframes inF{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.6px;margin:6px 0 2px;font-weight:750}
+.date{color:var(--sub);font-size:15px;margin-bottom:18px}
+.date::first-letter{text-transform:uppercase}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);font-weight:600;margin:26px 4px 10px;display:flex;align-items:center;gap:7px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* accueil */
+.hero{padding:20px}
+.hero .lbl{color:var(--sub);font-size:14px;font-weight:500}
+.hero .big{font-size:40px;font-weight:750;letter-spacing:-1.2px;margin:2px 0 4px}
+.hero .late{color:var(--late);font-size:14.5px;font-weight:600}
+.hero .ok{color:var(--done);font-size:14.5px;font-weight:600}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--soft);margin:16px 0 12px;gap:2px}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-direction:column;gap:9px}
+.leg button{display:flex;align-items:center;gap:9px;text-align:left;font-size:14.5px;color:var(--sub);width:100%}
+.leg b{color:var(--ink);font-weight:650;margin-left:auto}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.stat{padding:14px 12px}
+.stat .v{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.stat .k{font-size:12.5px;color:var(--sub);margin-top:2px}
+.inbox{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:left;margin-bottom:12px;background:var(--ink);color:var(--inv);border-radius:var(--r)}
+.inbox .n{width:38px;height:38px;border-radius:50%;background:var(--inv);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:750;flex:none}
+.inbox .t{font-weight:650}
+.inbox .s{opacity:.7;font-size:13.5px}
+.inbox svg{width:16px;height:16px;margin-left:auto;opacity:.7}
+
+/* listes */
+.list{overflow:hidden}
+.list>*+*{position:relative}
+.list>*+*::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line);z-index:3}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;text-align:left;background:var(--card);position:relative;z-index:1;touch-action:pan-y}
+.row:active{opacity:1;background:var(--soft)}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--sub);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row .end{text-align:right;flex:none}
+.row .amt{font-weight:650;font-size:15.5px}
+.row .when{font-size:12.5px;font-weight:600;margin-top:2px}
+.row .chev{color:var(--faint);flex:none}
+.row .chev svg{width:16px;height:16px;display:block}
+.sw{position:relative;overflow:hidden}
+.sw .act{position:absolute;inset:0;display:flex;align-items:center;padding:0 22px;font-weight:700;font-size:15px;color:#fff;gap:8px}
+.sw .act svg{width:20px;height:20px;transition:transform .15s}
+.sw .aL{background:var(--done);justify-content:flex-end}
+.sw .aR{background:var(--wait);justify-content:flex-start}
+.sw:not(.L) .aL,.sw:not(.R) .aR{display:none}
+.sw.arm .act svg{transform:scale(1.25)}
+.av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none}
+.av svg{width:21px;height:21px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--tagbg);color:var(--late);margin-right:6px;vertical-align:1px}
+.empty{color:var(--sub);text-align:center;padding:28px 16px;font-size:15px}
+.more{display:block;width:100%;text-align:center;padding:13px;font-weight:600;font-size:15px;background:var(--card)}
+.reading{width:9px;height:9px;border-radius:50%;flex:none;border:2px solid var(--faint);border-top-color:transparent;animation:sp .8s linear infinite}
+.hint{color:var(--faint);font-size:12.5px;text-align:center;margin:10px 0 0}
+
+/* dossier */
+.dhead{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.dhead .av{width:54px;height:54px;border-radius:16px;font-size:20px}
+.dhead h1{margin:0}
+.dhead .s{color:var(--sub);font-size:14.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo .card{padding:14px 16px}
+.duo .v{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.duo .k{font-size:13px;color:var(--sub)}
+.seg{display:flex;background:var(--seg);border-radius:11px;padding:3px;gap:2px;margin:16px 0 2px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;padding:8px 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.search{display:flex;align-items:center;gap:8px;background:var(--seg);border-radius:12px;padding:9px 12px;margin:4px 0 6px}
+.search svg{width:17px;height:17px;color:var(--sub);flex:none}
+.search input{border:0;background:none;outline:none;flex:1;font-size:16px;min-width:0}
+
+/* onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--tabbg);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--faint);width:64px;padding-top:2px}
+.tab svg{width:25px;height:25px}
+.tab.on{color:var(--ink)}
+.scanbtn{width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--inv);display:flex;align-items:center;justify-content:center;margin-top:-22px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.scanbtn svg{width:26px;height:26px}
+.qpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:9;background:var(--card);color:var(--ink);box-shadow:0 4px 18px rgba(0,0,0,.14),0 0 0 1px var(--line);border-radius:99px;padding:8px 14px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+/* feuilles */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.36);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fd .18s}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:8px 20px calc(env(safe-area-inset-bottom) + 24px);animation:up .28s cubic-bezier(.2,.8,.2,1);transition:transform .25s}
+.sheet-bg.out{animation:fo .2s forwards}.sheet-bg.out .sheet{transform:translateY(100%)}
+.grab{width:38px;height:5px;border-radius:9px;background:var(--faint);opacity:.5;margin:0 auto 10px}
+@keyframes up{from{transform:translateY(60px);opacity:.3}}
+@keyframes fd{from{opacity:0}}
+@keyframes fo{to{opacity:0}}
+.sh{display:flex;align-items:center;margin-bottom:12px;gap:10px}
+.sh h2{font-size:22px;letter-spacing:-.3px;margin:0;flex:1}
+.sh .cap{flex:1;color:var(--sub);font-size:14px;font-weight:600}
+.x{width:32px;height:32px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--sub);flex:none}
+.x svg{width:14px;height:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:15px 16px;font-weight:650;font-size:16.5px;background:var(--ink);color:var(--inv)}
+.btn svg{width:20px;height:20px}
+.btn.sec{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.btn.red{background:var(--card);color:var(--late);box-shadow:0 0 0 1px var(--line)}
+.btn.green{background:var(--done);color:#fff}
+.btn:disabled{opacity:.45}
+.row2{display:flex;gap:10px}
+.gap{height:10px}
+.note{color:var(--sub);font-size:13.5px;text-align:center;margin:10px 4px 0}
+
+/* fiche */
+.preview{display:block;width:100%;height:210px;border-radius:16px;background:var(--soft) center top/cover no-repeat;box-shadow:0 0 0 1px var(--line);margin-bottom:6px;position:relative;overflow:hidden}
+.preview span{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px}
+.preview.pdf{display:flex;align-items:center;justify-content:center;color:var(--sub);font-weight:600;height:90px}
+.dtop{text-align:center;padding:10px 0 14px}
+.dtop .org{color:var(--sub);font-size:14px;font-weight:500}
+.dtop .ttl{font-size:21px;font-weight:700;letter-spacing:-.3px;margin:2px 0 8px}
+.dtop .big{font-size:38px;font-weight:750;letter-spacing:-1px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:5px 11px;border-radius:99px;margin-top:8px}
+.info{padding:14px 16px;margin-bottom:10px}
+.info .k{font-size:12.5px;font-weight:650;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.info.act{background:var(--act)}
+.info.err{background:var(--err)}
+.statusbar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 14px}
+.statusbar button{background:var(--card);border-radius:12px;padding:10px 2px;font-size:12px;font-weight:650;color:var(--sub);box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;gap:5px}
+.statusbar button.on{color:#fff;box-shadow:none}
+.fields{overflow:hidden;margin-bottom:12px}
+.f{display:flex;align-items:center;gap:10px;padding:10px 16px;position:relative}
+.f+.f::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.f label{width:108px;flex:none;color:var(--sub);font-size:14.5px}
+.f input,.f select,.f textarea{flex:1;border:0;background:none;outline:none;font-size:16px;text-align:right;min-width:0;padding:4px 0}
+.f select{-webkit-appearance:none;appearance:none;text-align:right;text-align-last:right}
+.f textarea{text-align:left;resize:none;min-height:44px}
+.secttl{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);font-weight:600;margin:18px 4px 8px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px}
+.thumbs a{flex:none;width:64px;height:84px;border-radius:10px;background:var(--soft) center/cover no-repeat;box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);text-decoration:none}
+
+/* vérification */
+.vlist .f label{width:auto;flex:1}
+.vlist .f .v{font-weight:600;text-align:right}
+.vcount{font-size:13px;color:var(--sub);font-weight:600}
+
+/* scan : feuille */
+.pages{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px}
+.pg{flex:none;width:96px;height:128px;border-radius:12px;background:var(--soft) center/cover no-repeat;box-shadow:0 0 0 1px var(--line);position:relative;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px;text-align:center}
+.pg .rm{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--inv);font-size:14px;display:flex;align-items:center;justify-content:center}
+.pg .no{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.addpg{flex:none;width:96px;height:128px;border-radius:12px;border:1.5px dashed var(--faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13.5px;cursor:pointer;text-align:center}
+.addpg svg{width:24px;height:24px}
+.choice{display:flex;align-items:center;gap:14px;padding:16px;width:100%;text-align:left;cursor:pointer}
+.choice .av{background:var(--soft)}
+.choice .t{font-weight:650}
+.choice .s{color:var(--sub);font-size:13.5px}
+
+/* guide */
+.onb{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 28px calc(env(safe-area-inset-bottom) + 24px)}
+.onb .skip{align-self:flex-end;color:var(--sub);font-weight:600;font-size:15px;padding:6px}
+.onb .slide{flex:1;display:flex;flex-direction:column;justify-content:center;animation:inR .3s cubic-bezier(.2,.8,.2,1)}
+.onb .ill{width:120px;height:120px;border-radius:34px;background:var(--card);box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;margin-bottom:30px}
+.onb .ill svg{width:58px;height:58px}
+.onb h2{font-size:30px;letter-spacing:-.6px;margin:0 0 12px;line-height:1.15}
+.onb p{color:var(--sub);font-size:17px;margin:0;line-height:1.5}
+.onb .demo{margin-top:22px}
+.onb .dots{display:flex;gap:7px;justify-content:center;margin:0 0 18px}
+.onb .dots i{width:7px;height:7px;border-radius:9px;background:var(--faint);opacity:.4;transition:all .2s}
+.onb .dots i.on{width:22px;opacity:1;background:var(--ink)}
+
+/* connexion */
+.login{max-width:400px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14vh) 24px 40px}
+.login .logo{width:64px;height:64px;border-radius:18px;margin-bottom:18px}
+.login h1{font-size:34px}
+.login p{color:var(--sub);margin:6px 0 26px}
+.login input{width:100%;border:0;background:var(--card);border-radius:14px;padding:15px 16px;font-size:16px;margin-bottom:10px;box-shadow:0 0 0 1px var(--line);outline:none}
+.msg{color:var(--late);font-size:14px;min-height:20px;margin:4px 2px 10px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);border:1px solid rgba(255,255,255,.1);bottom:calc(env(safe-area-inset-bottom) + 96px);background:#1c1c1e;color:#fff;padding:10px 10px 10px 18px;border-radius:14px;z-index:90;font-size:14.5px;max-width:92vw;display:flex;align-items:center;gap:12px;animation:toastIn .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.solo{padding:11px 18px}.toast span{flex:1;line-height:1.3}
+.toast button{background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px;padding:7px 12px;border-radius:10px;white-space:nowrap}
+@keyframes toastIn{from{transform:translate(-50%,16px);opacity:0}}
+.spin{display:inline-block;width:17px;height:17px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;opacity:.8}
 @keyframes sp{to{transform:rotate(360deg)}}
+.dosedit{display:flex;gap:8px;align-items:center;padding:8px 12px}
+.dosedit input{flex:1;border:0;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:16px;outline:none;min-width:0}
+.dosedit select{border:0;background:var(--soft);border-radius:10px;padding:10px 8px;font-size:15px}
+.dosedit button{width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--late);font-size:20px}
 
 /* mode scan */
-.scn{position:fixed;inset:0;z-index:60;background:#111;display:flex;flex-direction:column;color:#fff}
-.scnT{padding:calc(env(safe-area-inset-top) + 12px) 16px 8px;font-weight:700;font-size:18px;text-align:center}.scnT small{display:block;font-weight:400;font-size:14px;opacity:.75}
+.scn{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;color:#fff}
+.scnT{padding:calc(env(safe-area-inset-top) + 14px) 16px 8px;font-weight:650;font-size:17px;text-align:center}.scnT small{display:block;font-weight:400;font-size:14px;opacity:.7;margin-top:2px}
 .scnA{flex:1;position:relative;touch-action:none;overflow:hidden}
 .scnA canvas,.scnA svg{position:absolute;left:0;top:0}
-.scnA polygon{fill:rgba(37,99,235,.18);stroke:#3b82f6;stroke-width:3}
-.scnA i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;background:rgba(59,130,246,.55);box-shadow:0 0 0 2px #3b82f6}
-.scnB{display:flex;gap:10px;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px)}.scnB .btn{flex:1;min-height:56px}.scnB .pri{flex:2}
+.scnA polygon{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:2.5}
+.scnA i{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2.5px solid #fff;background:rgba(255,255,255,.25)}
+.scnB{display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px)}
+.scnB button{flex:1;border-radius:14px;padding:15px;font-weight:650;font-size:16px;background:#2c2c2e;color:#fff}
+.scnB .pri{flex:2;background:#fff;color:#000}
 </style>
 </head>
 <body>
 
-<!-- Connexion -->
-<section id="login" class="login hidden">
-  <h1>📂 Mes papiers</h1>
-  <p>Tes courriers, rangés et suivis. Tu scannes, l'appli s'occupe du reste.</p>
-  <label class="f">E-mail</label>
-  <input id="lEmail" class="in" type="email" autocomplete="username" inputmode="email">
-  <label class="f">Mot de passe</label>
-  <input id="lPass" class="in" type="password" autocomplete="current-password">
+<section id="login" class="login" hidden>
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>Plio</h1>
+  <p>Scanne ton courrier. L'appli le lit, le range et te rappelle les échéances.</p>
+  <input id="lEmail" type="email" placeholder="E-mail" autocomplete="username" inputmode="email">
+  <input id="lPass" type="password" placeholder="Mot de passe" autocomplete="current-password">
   <div id="lMsg" class="msg"></div>
   <button id="lIn" class="btn">Se connecter</button>
-  <div style="height:10px"></div>
+  <div class="gap"></div>
   <button id="lUp" class="btn sec">Créer mon compte</button>
 </section>
 
-<!-- Appli -->
-<section id="app" class="hidden">
-  <header>
-    <h1>📂 Mes papiers</h1>
-    <button id="bMenu">Menu</button>
-  </header>
-  <main>
-    <div id="batch" class="progress hidden"></div>
-    <div class="tiles" id="tiles"></div>
-    <div class="chips" id="chips"></div>
-    <input id="q" class="search" type="search" placeholder="Rechercher (organisme, référence, montant…)">
-    <div class="list" id="list"></div>
-  </main>
-  <button class="fab" id="bScan">📷 Scanner un courrier</button>
+<section id="app" hidden>
+  <div class="top" id="top"></div>
+  <main id="view"></main>
+  <div class="qpill" id="qpill" hidden></div>
+  <nav class="tabs">
+    <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+    <button class="tab" data-tab="due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Échéances</button>
+    <button class="scanbtn" id="bScan" aria-label="Scanner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button>
+    <button class="tab" data-tab="dos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dossiers</button>
+    <button class="tab" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
+  </nav>
 </section>
 
-<input id="fileOne" type="file" accept="image/*,application/pdf" multiple class="hidden">
-<input id="fileMany" type="file" accept="image/*,application/pdf" multiple class="hidden">
+<input id="fileOne" type="file" accept="image/*,application/pdf" multiple hidden>
+<input id="fileMany" type="file" accept="image/*,application/pdf" multiple hidden>
 
-<div class="scn" id="scn" hidden><div class="scnT">Vérifie le cadrage de la page<small>Glisse les coins si besoin</small></div><div class="scnA" id="scnA"><canvas id="scnC"></canvas><svg id="scnS"><polygon id="scnP"/></svg><i data-k="0"></i><i data-k="1"></i><i data-k="2"></i><i data-k="3"></i></div><div class="scnB"><button class="btn sec" type="button" id="scnR">Reprendre</button><button class="btn pri" type="button" id="scnOk">✓ Valider la page</button></div></div>
+<div class="scn" id="scn" hidden><div class="scnT">Vérifie le cadrage<small>Glisse les coins si besoin</small></div><div class="scnA" id="scnA"><canvas id="scnC"></canvas><svg id="scnS"><polygon id="scnP"/></svg><i data-k="0"></i><i data-k="1"></i><i data-k="2"></i><i data-k="3"></i></div><div class="scnB"><button type="button" id="scnR">Reprendre</button><button type="button" class="pri" id="scnOk">Valider la page</button></div></div>
 <div id="sheetHost"></div>
 
 <script src="supabase.min.js"></script>
@@ -145,213 +278,455 @@ textarea.in{min-height:70px;resize:vertical}
 <script>
 const CONFIG = window.CONFIG;
 const sb = supabase.createClient(CONFIG.url, CONFIG.key);
-let user = null, dossiers = [], docs = [], filterTile = 'actifs', filterDos = 'all';
+let user=null, dossiers=[], docs=[];
+let nav={tab:'home'}, dueFilter='all', dosSeg='todo', query='';
+const READING='Lecture en cours…';
 
 const CATS = ['Amende','URSSAF','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
+const CAT_LABEL = {'Amende':'Amendes','URSSAF':'URSSAF','Impôts / TVA':'Impôts & TVA','Banque / crédit':'Banque & crédits','Recouvrement / huissier':'Recouvrement & huissiers','Assurance':'Assurances','Santé':'Santé','Facture':'Factures','Administration':'Administration','Courrier divers':'Divers'};
+const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const CAT_ICON = {
+  'Amende':P('<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M12 8.5v3.5M12 15v.1"/>'),
+  'URSSAF':P('<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>'),
+  'Impôts / TVA':P('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="m9 15 6-6"/><circle cx="9.3" cy="9.3" r="1"/><circle cx="14.7" cy="14.7" r="1"/>'),
+  'Banque / crédit':P('<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h3"/>'),
+  'Recouvrement / huissier':P('<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>'),
+  'Assurance':P('<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>'),
+  'Santé':P('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
+  'Facture':P('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  'Administration':P('<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>'),
+  'Courrier divers':P('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>')
+};
 const STATUTS = {
-  a_traiter:{t:'À traiter', c:'#6b7280'},
-  paye:{t:'Payé', c:'#057a55'},
-  conteste:{t:'Contesté', c:'#3f83f8'},
-  echeancier:{t:'Échéancier', c:'#3f83f8'},
-  classe:{t:'Rien à faire', c:'#057a55'}
+  a_traiter:{t:'À traiter', c:'#667085'},
+  paye:{t:'Payé', c:'var(--done)'},
+  conteste:{t:'Contesté', c:'var(--wait)'},
+  echeancier:{t:'Échéancier', c:'var(--plan)'},
+  classe:{t:'Classé', c:'var(--done)'}
 };
 const DEFAULT_DOS = [
-  {nom:'Perso', type:'perso', ordre:1},
-  {nom:'Santé', type:'sante', ordre:2},
-  {nom:'Taxi', type:'societe', ordre:3},
-  {nom:'EBM Environnement', type:'societe', ordre:4},
-  {nom:'M26 Holding', type:'societe', ordre:5}
+  {nom:'Perso', type:'perso', ordre:1},{nom:'Santé', type:'sante', ordre:2},{nom:'Taxi', type:'societe', ordre:3},
+  {nom:'EBM Environnement', type:'societe', ordre:4},{nom:'M26 Holding', type:'societe', ordre:5}
 ];
+const PALETTE = [['#eef4ff','#3538cd'],['#fdf2fa','#c11574'],['#ecfdf3','#027a48'],['#fff6ed','#c4320a'],['#f4f3ff','#5925dc'],['#f0f9ff','#026aa2'],['#fefbe8','#a15c07']];
+const SVG = {
+  chev:P('<path d="m9 6 6 6-6 6"/>').replace('1.9','2.4'),
+  back:P('<path d="m15 6-6 6 6 6"/>').replace('1.9','2.4'),
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  search:P('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  cam:P('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  stack:P('<path d="M7 3h10v4H7zM5 8h14v5H5zM3 14h18v7H3z"/>'),
+  plus:P('<path d="M12 5v14M5 12h14"/>'),
+  check:P('<path d="m5 12.5 4.5 4.5L19 7.5"/>').replace('1.9','2.6'),
+  flag:P('<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>').replace('1.9','2.4'),
+  brain:P('<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>'),
+  palette:P('<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2.5"/>')
+};
 
 /* ---------- outils ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t, ms=2600){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(), ms); }
+function toast(t, opt={}){
+  document.querySelectorAll('.toast').forEach(x=>x.remove());
+  const d=document.createElement('div'); d.className='toast'+(opt.action?'':' solo');
+  d.innerHTML=`<span>${esc(t)}</span>${opt.action?`<button>${esc(opt.action)}</button>`:''}`;
+  if(opt.action) d.querySelector('button').onclick=()=>{ d.remove(); opt.fn(); };
+  document.body.appendChild(d); setTimeout(()=>d.remove(), opt.ms || (opt.action?5000:2600));
+}
 function todayISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
 function daysUntil(iso){ if(!iso) return null; const [y,m,d]=iso.split('-').map(Number); const a=new Date(y,m-1,d); const n=new Date(); const b=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.round((a-b)/86400000); }
 function fdate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
-function euros(n){ if(n===null||n===undefined||n==='') return ''; return Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}); }
+function fdateLong(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}); }
+function euros(n, dec=true){ if(n===null||n===undefined||n==='') return ''; return Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:dec?2:0,maximumFractionDigits:dec?2:0}); }
+function eurosK(n){ n=Number(n||0); return Number.isInteger(n)||n>=1000 ? euros(Math.round(n),false) : euros(n); }
 function normRef(r){ return String(r||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+const sum = arr => arr.reduce((s,d)=>s+(Number(d.montant)||0),0);
+const plural = (n,w) => `${n} ${w}${n>1?'s':''}`;
+const LS = { get(k,def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch(e){ return def; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const toVerify = { list(){ return LS.get('mp_verify',[]).filter(id=>docs.some(d=>d.id===id && d.titre!==READING)); }, add(id){ const l=LS.get('mp_verify',[]); if(!l.includes(id)){ l.push(id); LS.set('mp_verify',l); } }, del(id){ LS.set('mp_verify', LS.get('mp_verify',[]).filter(x=>x!==id)); } };
 
-/* Couleur d'un courrier */
 function etat(doc){
-  if(doc.statut==='paye'||doc.statut==='classe') return {k:'regle', c:'var(--green)', t: STATUTS[doc.statut].t};
-  if(doc.statut==='conteste'||doc.statut==='echeancier') return {k:'attente', c:'var(--blue)', t: STATUTS[doc.statut].t};
+  if(doc.titre===READING) return {k:'lecture', c:'var(--faint)', t:'Lecture…'};
+  if(doc.statut==='paye'||doc.statut==='classe') return {k:'regle', c:'var(--done)', t: STATUTS[doc.statut].t};
+  if(doc.statut==='conteste') return {k:'attente', c:'var(--wait)', t:'Contesté'};
+  if(doc.statut==='echeancier') return {k:'attente', c:'var(--plan)', t:'Échéancier'};
   const n = daysUntil(doc.echeance);
-  if(n===null) return {k:'sansdate', c:'var(--grey)', t:'Sans date'};
-  if(n<0) return {k:'retard', c:'var(--late)', t:`En retard ${-n} j`};
-  if(n===0) return {k:'semaine', c:'var(--red)', t:"Aujourd'hui"};
-  if(n<=7) return {k:'semaine', c:'var(--red)', t:`Dans ${n} j`};
-  if(n<=30) return {k:'mois', c:'var(--orange)', t:`Dans ${n} j`};
-  return {k:'plustard', c:'var(--later)', t:`Le ${fdate(doc.echeance)}`};
+  if(n===null) return {k:'sansdate', c:'var(--none)', t:'Sans date'};
+  if(n<0) return {k:'retard', c:'var(--late)', t:`En retard · ${-n} j`};
+  if(n===0) return {k:'semaine', c:'var(--week)', t:"Aujourd'hui"};
+  if(n===1) return {k:'semaine', c:'var(--week)', t:'Demain'};
+  if(n<=7) return {k:'semaine', c:'var(--week)', t:`Dans ${n} jours`};
+  if(n<=30) return {k:'mois', c:'var(--month)', t:`Dans ${n} jours`};
+  return {k:'plustard', c:'var(--later)', t:`Le ${fdateLong(doc.echeance)}`};
 }
-const TILES = [
-  {k:'retard', t:'En retard', c:'var(--late)'},
-  {k:'semaine', t:'Sous 7 jours', c:'var(--red)'},
-  {k:'mois', t:'Sous 30 jours', c:'var(--orange)'},
-  {k:'sansdate', t:'À trier / sans date', c:'#6b7280'},
-  {k:'attente', t:'Contestés / échéanciers', c:'var(--blue)'},
-  {k:'regle', t:'Réglés', c:'var(--green)'}
+const GROUPS = [
+  {k:'retard', t:'En retard', c:'var(--late)'},{k:'semaine', t:'Cette semaine', c:'var(--week)'},{k:'mois', t:'Sous 30 jours', c:'var(--month)'},
+  {k:'plustard', t:'Plus tard', c:'var(--later)'},{k:'sansdate', t:'Sans date limite', c:'var(--none)'},{k:'attente', t:'Contestés & échéanciers', c:'var(--wait)'}
 ];
+const isOpen = d => !['regle','lecture'].includes(etat(d).k);
+const isDue = d => d.titre!==READING && (d.statut==='a_traiter' || d.statut==='echeancier');
+const rank = {lecture:-1, retard:0, semaine:1, mois:2, plustard:3, sansdate:4, attente:5, regle:6};
+const byUrgency = (a,b)=>{ const ea=etat(a).k, eb=etat(b).k; if(rank[ea]!==rank[eb]) return rank[ea]-rank[eb]; return (a.echeance||'9999').localeCompare(b.echeance||'9999') || (b.created_at||'').localeCompare(a.created_at||''); };
+const dosOf = id => dossiers.find(d=>d.id===id);
+const dosName = id => (dosOf(id)||{}).nom || 'Non classé';
+function avatar(d){ const i=Math.max(0,dossiers.indexOf(d)); const [bg,fg]= d?PALETTE[i%PALETTE.length]:['#f2f4f7','#667085']; const ini = d?(d.type==='sante'?'+':d.nom.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()):'?'; return `<span class="av" style="background:${bg};color:${fg}">${esc(ini)}</span>`; }
+function catIcon(c, big){ return `<span class="av" style="background:var(--soft);color:var(--ink)">${CAT_ICON[c]||CAT_ICON['Courrier divers']}</span>`; }
+
+/* ---------- données : mise à jour instantanée puis synchro ---------- */
+function localPatch(id, patch){ const d=docs.find(x=>x.id===id); if(d) Object.assign(d, patch); }
+async function saveDoc(id, patch, opt={}){
+  const before = {...(docs.find(x=>x.id===id)||{})};
+  localPatch(id, patch); if(!opt.silent) render();
+  const { error } = await sb.from('documents').update(patch).eq('id', id);
+  if(error){ localPatch(id, before); render(); toast('Pas de réseau : modification annulée.'); return false; }
+  return true;
+}
+function setStatus(id, statut){
+  const d=docs.find(x=>x.id===id); if(!d) return;
+  const old=d.statut;
+  saveDoc(id, {statut, updated_at:new Date().toISOString()});
+  toast(`${d.titre||'Courrier'} → ${STATUTS[statut].t}`, {action:'Annuler', fn:()=>saveDoc(id,{statut:old})});
+}
 
 /* ---------- connexion ---------- */
 async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
-  if(session){ user = session.user; await startApp(); }
-  else { $('#login').classList.remove('hidden'); }
+  if(session){ user=session.user; await startApp(); } else $('#login').hidden=false;
 }
 $('#lIn').onclick = async ()=>{
   $('#lMsg').textContent='';
   const { data, error } = await sb.auth.signInWithPassword({ email:$('#lEmail').value.trim(), password:$('#lPass').value });
-  if(error){ $('#lMsg').textContent = 'E-mail ou mot de passe incorrect.'; return; }
-  user = data.user; $('#login').classList.add('hidden'); await startApp();
+  if(error){ $('#lMsg').textContent='E-mail ou mot de passe incorrect.'; return; }
+  user=data.user; $('#login').hidden=true; await startApp();
 };
 $('#lUp').onclick = async ()=>{
   $('#lMsg').textContent='';
   const email=$('#lEmail').value.trim(), password=$('#lPass').value;
-  if(!email||password.length<6){ $('#lMsg').textContent='Mets ton e-mail et un mot de passe de 6 caractères minimum.'; return; }
+  if(!email||password.length<6){ $('#lMsg').textContent='E-mail et mot de passe de 6 caractères minimum.'; return; }
   const { data, error } = await sb.auth.signUp({ email, password });
-  if(error){ $('#lMsg').textContent = error.message.includes('registered') ? 'Ce compte existe déjà : touche « Se connecter ».' : 'Erreur : '+error.message; return; }
+  if(error){ $('#lMsg').textContent = /registered/i.test(error.message) ? 'Ce compte existe déjà : touche « Se connecter ».' : error.message; return; }
   if(!data.session){ $('#lMsg').textContent='Compte créé. Touche « Se connecter ».'; return; }
-  user = data.user; $('#login').classList.add('hidden'); await startApp();
+  user=data.user; $('#login').hidden=true; await startApp();
 };
-
 async function startApp(){
-  $('#app').classList.remove('hidden');
+  $('#app').hidden=false;
   await loadAll();
-  if(!dossiers.length){
-    await sb.from('dossiers').insert(DEFAULT_DOS);
-    await loadAll();
-  }
-  render();
+  if(!dossiers.length){ await sb.from('dossiers').insert(DEFAULT_DOS); await loadAll(); }
+  render('f');
+  if(!LS.get('mp_onb',false)) onboarding();
+  resumeReading();
 }
 async function loadAll(){
-  const [d1, d2] = await Promise.all([
+  const [d1,d2] = await Promise.all([
     sb.from('dossiers').select('*').order('ordre').order('created_at'),
     sb.from('documents').select('*').order('created_at',{ascending:false})
   ]);
-  if(d1.error||d2.error){ toast('Connexion à la base impossible. Vérifie ta connexion.'); }
-  dossiers = d1.data||[]; docs = d2.data||[];
-  try{ const urgent = docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length; if(navigator.setAppBadge){ urgent? navigator.setAppBadge(urgent) : navigator.clearAppBadge(); } }catch(e){}
+  if(d1.error||d2.error){ toast('Connexion impossible. Vérifie ton réseau.'); return; }
+  dossiers=d1.data||[];
+  const local = new Map(docs.map(d=>[d.id,d]));
+  docs=(d2.data||[]).map(d=> local.has(d.id) && local.get(d.id)._busy ? local.get(d.id) : d);
+  try{ const n=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length; if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){}
 }
-const dosName = id => (dossiers.find(d=>d.id===id)||{}).nom || 'Non classé';
 
-/* ---------- écran principal ---------- */
-function render(){
-  const counts = {}; TILES.forEach(t=>counts[t.k]=0);
-  docs.forEach(d=>{ const e=etat(d).k; if(e==='plustard') return; counts[e]=(counts[e]||0)+1; });
-  $('#tiles').innerHTML = TILES.map(t=>`<button class="tile ${filterTile===t.k?'on':''}" data-k="${t.k}" style="background:${t.c}"><b>${counts[t.k]||0}</b><span>${t.t}</span></button>`).join('');
-  $('#tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{ filterTile = filterTile===b.dataset.k ? 'actifs' : b.dataset.k; render(); });
+/* ---------- navigation ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ if(nav.tab===b.dataset.tab && !nav.dos){ scrollTo({top:0,behavior:'smooth'}); return; } nav={tab:b.dataset.tab}; query=''; render('f'); scrollTo(0,0); });
+let backTo=null;
+function go(n, dir='r'){ nav=n; render(dir); scrollTo(0,0); }
+function render(anim){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===nav.tab));
+  backTo=null;
+  ({home:vHome, due:vDue, dos:vDos, set:vSet})[nav.tab]();
+  const v=$('#view'); v.classList.remove('in-r','in-l','in-f');
+  if(anim){ void v.offsetWidth; v.classList.add('in-'+anim); }
+  paintQueue();
+}
+function setTop(html){ $('#top').innerHTML=html; }
+function backBtn(label, to){ backTo=to; return `<button class="back" id="bBack">${SVG.back}${esc(label)}</button>`; }
+function bindBack(){ const b=$('#bBack'); if(b) b.onclick=()=>go(backTo,'l'); }
+/* retour en glissant depuis le bord gauche */
+(()=>{ let x0=null,y0=0;
+  document.addEventListener('touchstart',e=>{ const t=e.touches[0]; x0 = (t.clientX<26 && backTo && !$('#sheetHost').children.length && $('#scn').hidden) ? t.clientX : null; y0=t.clientY; },{passive:true});
+  document.addEventListener('touchmove',e=>{ if(x0===null) return; const t=e.touches[0], dx=t.clientX-x0; if(Math.abs(t.clientY-y0)>40){ x0=null; $('#view').style.transform=''; return; } if(dx>0) $('#view').style.transform=`translateX(${Math.min(dx*.6,140)}px)`; },{passive:true});
+  document.addEventListener('touchend',e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; const v=$('#view'); v.style.transition='transform .2s'; v.style.transform=''; setTimeout(()=>v.style.transition='',220); if(dx>80 && backTo) go(backTo,'l'); });
+})();
 
-  const nb = id => docs.filter(d=>d.dossier_id===id && !['regle'].includes(etat(d).k)).length;
-  $('#chips').innerHTML = `<button class="chip ${filterDos==='all'?'on':''}" data-id="all">Tous</button>` +
-    dossiers.map(d=>`<button class="chip ${filterDos===d.id?'on':''}" data-id="${d.id}">${esc(d.nom)}${nb(d.id)?' · '+nb(d.id):''}</button>`).join('');
-  $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ filterDos=b.dataset.id; render(); });
-
-  const q = $('#q').value.trim().toLowerCase();
-  let list = docs.filter(d=>{
-    const e = etat(d).k;
-    if(filterTile==='actifs'){ if(e==='regle') return false; }
-    else if(filterTile==='plustard'){ if(e!=='plustard') return false; }
-    else if(e!==filterTile) return false;
-    if(filterDos!=='all' && d.dossier_id!==filterDos) return false;
-    if(q){ const hay=[d.titre,d.organisme,d.reference,d.categorie,d.resume,d.note,dosName(d.dossier_id),d.montant].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
-    return true;
+/* une ligne de courrier (glissable) */
+function docRow(d, showDos=true){
+  const e=etat(d);
+  if(e.k==='lecture') return `<div class="sw"><button class="row" data-doc="${d.id}"><span class="reading"></span><span class="main"><div class="t">L'IA lit ton courrier…</div><div class="s">Tu peux continuer pendant ce temps</div></span></button></div>`;
+  const sub=[d.organisme, showDos?dosName(d.dossier_id):CAT_LABEL[d.categorie]||''].filter(Boolean).join(' · ');
+  const swipe = isOpen(d);
+  return `<div class="sw" ${swipe?'data-swipe':''}>
+    ${swipe?`<div class="act aL">Payé ${SVG.check}</div><div class="act aR">${SVG.flag} Contesté</div>`:''}
+    <button class="row" data-doc="${d.id}">
+    <span class="dot" style="background:${e.c}"></span>
+    <span class="main"><div class="t">${esc(d.titre||'Courrier')}</div><div class="s">${d.doublon_de?'<span class="tag">Doublon ?</span>':''}${esc(sub)}</div></span>
+    <span class="end"><div class="amt num">${d.montant!=null?euros(d.montant):''}</div><div class="when" style="color:${e.c}">${esc(e.t)}</div></span>
+  </button></div>`;
+}
+function bindRows(root){
+  root.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{ if(b.dataset.swiped) return; const d=docs.find(x=>x.id===b.dataset.doc); if(d&&d.titre===READING){ toast("L'IA est en train de le lire, encore quelques secondes."); return; } openDoc(b.dataset.doc); });
+  root.querySelectorAll('[data-swipe]').forEach(w=>{
+    const row=w.querySelector('.row'); let x0,y0,dx=0,lock=null;
+    row.addEventListener('touchstart',e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; dx=0; lock=null; row.style.transition='none'; },{passive:true});
+    row.addEventListener('touchmove',e=>{ const t=e.touches[0], ddx=t.clientX-x0, ddy=t.clientY-y0;
+      if(lock===null && (Math.abs(ddx)>8||Math.abs(ddy)>8)) lock = Math.abs(ddx)>Math.abs(ddy)*1.2 ? 'x':'y';
+      if(lock!=='x') return; e.preventDefault(); dx=ddx;
+      row.style.transform=`translateX(${dx}px)`; w.classList.toggle('L',dx<0); w.classList.toggle('R',dx>0); w.classList.toggle('arm',Math.abs(dx)>90); },{passive:false});
+    row.addEventListener('touchend',()=>{
+      row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';
+      if(lock==='x'){ row.dataset.swiped='1'; setTimeout(()=>delete row.dataset.swiped,400); }
+      if(lock==='x' && Math.abs(dx)>90){ row.style.transform=`translateX(${dx<0?'-110%':'110%'})`; const id=row.dataset.doc, st=dx<0?'paye':'conteste'; LS.set('mp_swiped',true); setTimeout(()=>setStatus(id, st),200); }
+      else { row.style.transform=''; setTimeout(()=>w.classList.remove('L','R','arm'),220); }
+    });
   });
-  const rank = {retard:0, semaine:1, mois:2, plustard:3, sansdate:4, attente:5, regle:6};
-  list.sort((a,b)=>{ const ea=etat(a).k, eb=etat(b).k; if(rank[ea]!==rank[eb]) return rank[ea]-rank[eb]; return (a.echeance||'9999').localeCompare(b.echeance||'9999'); });
-
-  if(!docs.length){
-    $('#list').innerHTML = `<div class="empty">Aucun courrier pour l'instant.<br><br>Touche <b>📷 Scanner un courrier</b> en bas pour commencer.</div>`;
-  } else if(!list.length){
-    $('#list').innerHTML = `<div class="empty">Rien ici 👍</div>`;
-  } else {
-    $('#list').innerHTML = list.map(d=>{
-      const e = etat(d);
-      return `<button class="doc" data-id="${d.id}"><span class="bar" style="background:${e.c}"></span>
-        <span class="body"><div class="t">${esc(d.titre||'Courrier')}</div>
-        <div class="s">${d.doublon_de?'<span class="badge" style="margin:0 6px 0 0">Doublon ?</span>':''}${esc(d.organisme||'')}${d.organisme?' · ':''}${esc(dosName(d.dossier_id))}</div></span>
-        <span class="r"><span class="m">${euros(d.montant)}</span><span class="pill" style="background:${e.c}">${esc(e.t)}</span></span></button>`;
-    }).join('');
-    $('#list').querySelectorAll('.doc').forEach(b=>b.onclick=()=>openDoc(b.dataset.id));
-  }
 }
-$('#q').oninput = render;
 
-/* ---------- feuilles (fenêtres du bas) ---------- */
-function sheet(html){
+/* ---------- Accueil ---------- */
+function vHome(){
+  setTop(`<span class="sp"></span><button class="ico" id="tSearch" aria-label="Rechercher">${SVG.search}</button>`);
+  $('#tSearch').onclick=()=>go({tab:'dos', search:true});
+  const due = docs.filter(isDue), tot=sum(due), late=sum(due.filter(d=>etat(d).k==='retard'));
+  const seg = GROUPS.map(g=>({...g, t:g.k==='attente'?'Échéanciers en cours':g.t, c:g.k==='attente'?'var(--plan)':g.c, v:sum(due.filter(d=>etat(d).k===g.k)), n:due.filter(d=>etat(d).k===g.k).length}));
+  const y=String(new Date().getFullYear());
+  const paidYear=sum(docs.filter(d=>d.statut==='paye' && (d.updated_at||d.created_at||'').startsWith(y)));
+  const openN=docs.filter(isOpen).length, weekN=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length;
+  const urgent=docs.filter(d=>isOpen(d)||etat(d).k==='lecture').sort(byUrgency).slice(0,5);
+  const ver=toVerify.list();
+  const dateTxt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const mode=LS.get('mp_home','all');
+  const urg=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).sort(byUrgency);
+  const switcher=`<div class="seg" style="margin:0 0 14px"><button style="flex:1" data-m="all" class="${mode==='all'?'on':''}">Tout</button><button style="flex:1" data-m="urgent" class="${mode==='urgent'?'on':''}">Cette semaine${urg.length?' · '+urg.length:''}</button></div>`;
+  const inbox = ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:'';
+  if(mode==='urgent'){
+    const uDue=urg.filter(isDue), uLate=sum(uDue.filter(d=>etat(d).k==='retard'));
+    const next=docs.filter(d=>isOpen(d)&&d.echeance&&daysUntil(d.echeance)>7).sort((x,y)=>x.echeance.localeCompare(y.echeance))[0];
+    $('#view').innerHTML = `
+      <h1>Plio</h1><div class="date">${dateTxt}</div>
+      ${switcher}${inbox}
+      <div class="card hero">
+        <div class="lbl">À régler sous 7 jours</div>
+        <div class="big num" style="${urg.length?'':'color:var(--done)'}">${urg.length?euros(sum(uDue)):'Rien cette semaine'}</div>
+        ${urg.length?(uLate>0?`<div class="late">dont ${euros(uLate)} déjà en retard</div>`:`<div class="ok">Rien en retard</div>`)
+          :`<div style="color:var(--sub);font-size:14.5px">${next?`Prochaine échéance : ${esc(next.titre)}, ${etat(next).t.toLowerCase()}`:'Tout est à jour 🎉'}</div>`}
+      </div>
+      ${urg.length?`<h3>À traiter cette semaine</h3><div class="card list">${urg.map(d=>docRow(d)).join('')}</div>`:''}
+      ${urg.length&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}`;
+    $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ LS.set('mp_home',b.dataset.m); render('f'); });
+    const bv=$('#bVer'); if(bv) bv.onclick=()=>openVerify(ver[0]);
+    bindRows($('#view'));
+    return;
+  }
+  $('#view').innerHTML = `
+    <h1>Plio</h1><div class="date">${dateTxt}</div>
+    ${switcher}
+    ${ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:''}
+    <div class="card hero">
+      <div class="lbl">Reste à payer</div>
+      <div class="big num">${euros(tot)}</div>
+      ${late>0?`<div class="late">dont ${euros(late)} en retard</div>`:`<div class="ok">${docs.length?'Rien en retard':'Scanne ton premier courrier avec le bouton noir'}</div>`}
+      ${tot>0?`<div class="bar">${seg.filter(s=>s.v>0).map(s=>`<i style="width:${s.v/tot*100}%;background:${s.c}"></i>`).join('')}</div>
+      <div class="leg">${seg.filter(s=>s.n>0).map(s=>`<button data-due="${s.k}"><span class="dot" style="background:${s.c}"></span>${s.t}<b class="num">${s.v?eurosK(s.v):plural(s.n,'courrier')}</b></button>`).join('')}</div>`:''}
+    </div>
+    <div class="stats">
+      <div class="card stat"><div class="v num">${openN}</div><div class="k">À suivre</div></div>
+      <div class="card stat"><div class="v num" style="color:${weekN?'var(--late)':'inherit'}">${weekN}</div><div class="k">Cette semaine</div></div>
+      <div class="card stat"><div class="v num">${eurosK(paidYear)}</div><div class="k">Payé en ${y}</div></div>
+    </div>
+    <h3>À traiter en priorité</h3>
+    <div class="card list">${urgent.length?urgent.map(d=>docRow(d)).join('')+(openN>5?`<button class="more" id="mAll">Tout voir (${openN})</button>`:''):`<div class="empty">Rien à traiter 🎉</div>`}</div>
+    ${urgent.some(isOpen)&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}
+  `;
+  $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ LS.set('mp_home',b.dataset.m); render('f'); });
+  $('#view').querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>{ dueFilter=b.dataset.due; go({tab:'due'},'f'); });
+  const m=$('#mAll'); if(m) m.onclick=()=>{ dueFilter='all'; go({tab:'due'},'f'); };
+  const bv=$('#bVer'); if(bv) bv.onclick=()=>openVerify(ver[0]);
+  bindRows($('#view'));
+}
+
+/* ---------- Échéances ---------- */
+function vDue(){
+  setTop(`<span class="sp"></span>`);
+  const open=docs.filter(isOpen).sort(byUrgency);
+  const chips=[{k:'all',t:'Tout'}, ...GROUPS.filter(g=>open.some(d=>etat(d).k===g.k))];
+  if(!chips.some(c=>c.k===dueFilter)) dueFilter='all';
+  const list= dueFilter==='all'? open : open.filter(d=>etat(d).k===dueFilter);
+  const groups=GROUPS.map(g=>({...g, items:list.filter(d=>etat(d).k===g.k)})).filter(g=>g.items.length);
+  $('#view').innerHTML=`
+    <h1>Échéances</h1><div class="date">${plural(open.length,'courrier')} à suivre · ${euros(sum(open.filter(isDue)))}</div>
+    <div class="seg">${chips.map(c=>`<button data-f="${c.k}" class="${dueFilter===c.k?'on':''}">${c.t}</button>`).join('')}</div>
+    ${groups.length?groups.map(g=>`<h3><span class="dot" style="background:${g.c}"></span>${g.t}${sum(g.items.filter(isDue))?' · '+eurosK(sum(g.items.filter(isDue))):''}</h3><div class="card list">${g.items.map(d=>docRow(d)).join('')}</div>`).join('')
+      :`<div class="card empty" style="margin-top:16px">Tout est à jour 👌</div>`}`;
+  $('#view').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ dueFilter=b.dataset.f; vDue(); });
+  bindRows($('#view'));
+}
+
+/* ---------- Dossiers ---------- */
+function vDos(){
+  if(nav.cat!==undefined && nav.dos) return vCat();
+  if(nav.dos) return vOneDos();
+  setTop(`<span class="sp"></span><button class="ico" id="tAdd" aria-label="Gérer les dossiers">${SVG.plus}</button>`);
+  $('#tAdd').onclick=openDossiers;
+  const all=[...dossiers.map(d=>({d, items:docs.filter(x=>x.dossier_id===d.id)})), {d:null, items:docs.filter(x=>x.titre!==READING&&(!x.dossier_id||!dosOf(x.dossier_id)))}].filter(x=>x.d||x.items.length);
+  $('#view').innerHTML=`
+    <h1>Dossiers</h1><div class="date">${plural(docs.length,'courrier')} au total</div>
+    <div class="search">${SVG.search}<input id="q" type="search" placeholder="Courrier, organisme, référence…" value="${esc(query)}"></div>
+    <div id="results"></div>
+    <div id="dlist"><div class="card list" style="margin-top:12px">${all.map(({d,items})=>{
+      const due=items.filter(isDue), open=items.filter(isOpen).length, late=items.filter(x=>etat(x).k==='retard').length;
+      return `<button class="row" data-dos="${d?d.id:'none'}">${avatar(d)}
+        <span class="main"><div class="t">${esc(d?d.nom:'Non classé')}</div><div class="s">${open?`${open} à suivre`:'À jour'}${late?` · <span style="color:var(--late);font-weight:600">${late} en retard</span>`:''}</div></span>
+        <span class="end"><div class="amt num">${sum(due)?eurosK(sum(due)):''}</div></span><span class="chev">${SVG.chev}</span></button>`;}).join('')}
+    </div></div>`;
+  $('#view').querySelectorAll('[data-dos]').forEach(b=>b.onclick=()=>go({tab:'dos', dos:b.dataset.dos}));
+  const q=$('#q'); q.oninput=()=>{ query=q.value; searchResults(); };
+  if(nav.search){ nav.search=false; setTimeout(()=>q.focus(),60); }
+  searchResults();
+}
+function searchResults(){
+  const q=query.trim().toLowerCase(), box=$('#results'), dl=$('#dlist');
+  if(!q){ box.innerHTML=''; dl.hidden=false; return; }
+  const words=q.split(/\s+/);
+  const found=docs.filter(d=>{ const hay=[d.titre,d.organisme,d.reference,d.categorie,CAT_LABEL[d.categorie],d.resume,d.note,dosName(d.dossier_id),d.montant,String(d.montant||'').replace('.',','),fdate(d.echeance),fdate(d.date_document)].join(' ').toLowerCase(); return words.every(w=>hay.includes(w)); }).sort(byUrgency);
+  dl.hidden=true;
+  box.innerHTML = found.length?`<h3>${plural(found.length,'résultat')}</h3><div class="card list">${found.map(d=>docRow(d)).join('')}</div>`:`<div class="empty">Aucun courrier trouvé.</div>`;
+  bindRows(box);
+}
+function dosItems(id){ return id==='none' ? docs.filter(x=>x.titre!==READING&&(!x.dossier_id||!dosOf(x.dossier_id))) : docs.filter(x=>x.dossier_id===id); }
+function vOneDos(){
+  const d = nav.dos==='none'?null:dosOf(nav.dos);
+  setTop(backBtn('Dossiers',{tab:'dos'})); bindBack();
+  const items=dosItems(nav.dos), due=items.filter(isDue), y=String(new Date().getFullYear());
+  const paid=sum(items.filter(x=>x.statut==='paye' && (x.updated_at||x.created_at||'').startsWith(y)));
+  const cats=CATS.map(c=>({c, items:items.filter(x=>(x.categorie||'Courrier divers')===c)})).filter(x=>x.items.length);
+  const open=items.filter(isOpen).sort(byUrgency);
+  $('#view').innerHTML=`
+    <div class="dhead">${avatar(d)}<div><h1>${esc(d?d.nom:'Non classé')}</h1><div class="s">${plural(items.length,'courrier')}</div></div></div>
+    <div class="duo"><div class="card"><div class="k">Reste à payer</div><div class="v num">${euros(sum(due))}</div></div>
+      <div class="card"><div class="k">Payé en ${y}</div><div class="v num">${euros(paid)}</div></div></div>
+    <div class="seg"><button data-s="todo" class="${dosSeg==='todo'?'on':''}">À suivre · ${open.length}</button><button data-s="folders" class="${dosSeg==='folders'?'on':''}">Sous-dossiers · ${cats.length}</button></div>
+    <div id="dbody"></div>`;
+  const body=$('#dbody');
+  if(dosSeg==='todo'){
+    body.innerHTML = open.length?`<div class="card list" style="margin-top:12px">${open.map(x=>docRow(x,false)).join('')}</div>`:`<div class="card empty" style="margin-top:12px">Rien à suivre ici 👌</div>`;
+  } else {
+    body.innerHTML = cats.length?`<div class="card list" style="margin-top:12px">${cats.map(({c,items})=>{ const o=items.filter(isOpen).length; return `<button class="row" data-cat="${esc(c)}">${catIcon(c)}
+        <span class="main"><div class="t">${esc(CAT_LABEL[c]||c)}</div><div class="s">${plural(items.length,'courrier')}${o?` · ${o} à suivre`:''}</div></span>
+        <span class="end"><div class="amt num">${sum(items.filter(isDue))?eurosK(sum(items.filter(isDue))):''}</div></span><span class="chev">${SVG.chev}</span></button>`;}).join('')}</div>`
+      :`<div class="card empty" style="margin-top:12px">Pas encore de courrier ici.</div>`;
+    body.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>go({tab:'dos', dos:nav.dos, cat:b.dataset.cat}));
+  }
+  $('#view').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ dosSeg=b.dataset.s; vOneDos(); });
+  bindRows(body);
+}
+function vCat(){
+  const d=nav.dos==='none'?null:dosOf(nav.dos);
+  setTop(backBtn(d?d.nom:'Non classé',{tab:'dos', dos:nav.dos})); bindBack();
+  const items=dosItems(nav.dos).filter(x=>(x.categorie||'Courrier divers')===nav.cat).sort(byUrgency);
+  const open=items.filter(isOpen), closed=items.filter(x=>!isOpen(x)).sort((a,b)=>(b.date_document||b.created_at||'').localeCompare(a.date_document||a.created_at||''));
+  $('#view').innerHTML=`
+    <div class="dhead">${catIcon(nav.cat)}<div><h1>${esc(CAT_LABEL[nav.cat]||nav.cat)}</h1><div class="s">${esc(d?d.nom:'Non classé')} · ${plural(items.length,'courrier')}</div></div></div>
+    <div class="duo"><div class="card"><div class="k">Reste à payer</div><div class="v num">${euros(sum(items.filter(isDue)))}</div></div>
+      <div class="card"><div class="k">Déjà réglé</div><div class="v num">${euros(sum(items.filter(x=>x.statut==='paye')))}</div></div></div>
+    ${open.length?`<h3>À suivre</h3><div class="card list">${open.map(x=>docRow(x,false)).join('')}</div>`:''}
+    ${closed.length?`<h3>Réglés & classés</h3><div class="card list">${closed.map(x=>docRow(x,false)).join('')}</div>`:''}`;
+  bindRows($('#view'));
+}
+
+/* ---------- Réglages ---------- */
+function vSet(){
+  setTop(`<span class="sp"></span>`);
+  $('#view').innerHTML=`
+    <h1>Réglages</h1><div class="date">${esc(user&&user.email||'')}</div>
+    <div class="card list">
+      <button class="row" id="sDos"><span class="av" style="background:var(--soft)">${P('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}</span><span class="main"><div class="t">Mes dossiers</div><div class="s">Sociétés, perso, santé</div></span><span class="chev">${SVG.chev}</span></button>
+      <button class="row" id="sMany"><span class="av" style="background:var(--soft)">${SVG.stack}</span><span class="main"><div class="t">Rattrapage</div><div class="s">Plusieurs courriers d'un coup</div></span><span class="chev">${SVG.chev}</span></button>
+      <button class="row" id="sShare"><span class="av" style="background:var(--soft)">${P('<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')}</span><span class="main"><div class="t">Partager Plio</div><div class="s">Envoyer le lien à ta famille</div></span><span class="chev">${SVG.chev}</span></button>
+      <button class="row" id="sOnb"><span class="av" style="background:var(--soft)">${SVG.palette}</span><span class="main"><div class="t">Revoir le guide</div><div class="s">Scanner, couleurs, gestes</div></span><span class="chev">${SVG.chev}</span></button>
+    </div>
+    <h3>Les couleurs</h3>
+    <div class="card" style="padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;font-size:14.5px">
+      ${[['var(--late)','En retard'],['var(--week)','Sous 7 jours'],['var(--month)','Sous 30 jours'],['var(--later)','Plus tard'],['var(--none)','Sans date'],['var(--wait)','Contesté'],['var(--plan)','Échéancier'],['var(--done)','Payé / classé']].map(([c,t])=>`<div><span class="dot" style="background:${c};margin-right:8px"></span>${t}</div>`).join('')}
+    </div>
+    <div class="gap"></div><div class="gap"></div>
+    <button class="btn sec" id="sOut">Se déconnecter</button>`;
+  $('#sDos').onclick=openDossiers; $('#sMany').onclick=openMany; $('#sOnb').onclick=onboarding; $('#sShare').onclick=shareApp;
+  $('#sOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+}
+
+/* ---------- partager l'appli ---------- */
+async function shareApp(){
+  const url = location.href.split('#')[0].split('?')[0].replace(/beta\/.*$/,'').replace(/index\.html$/,'');
+  const text = "Je t'invite sur Plio : tu scannes ton courrier, l'appli le lit, le range et te rappelle les dates limites.\n\n1. Ouvre ce lien dans Safari\n2. Touche Partager, puis « Sur l'écran d'accueil »\n3. Crée ton compte (tes papiers restent privés, personne d'autre ne les voit)\n\n";
+  if(navigator.share){ try{ await navigator.share({ title:'Plio', text, url }); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(text+url); toast('Lien copié : colle-le dans un message.'); }
+  catch(e){ sheet('Partager Plio', `<p style="margin:0 0 10px">Copie ce lien et envoie-le par message :</p><div class="card" style="padding:14px 16px;word-break:break-all;user-select:all;-webkit-user-select:all">${esc(url)}</div>`); }
+}
+
+/* ---------- guide ---------- */
+function onboarding(){
+  const slides=[
+    {ill:SVG.cam, t:'Scanne ton courrier', p:"Touche le bouton noir en bas. Photographie toutes les pages : l'appli redresse la feuille et la rend nette."},
+    {ill:SVG.brain, t:"L'appli lit et range", p:"Elle trouve l'organisme, le montant, la date limite, et range le courrier dans le bon dossier. Tu vérifies d'un tap."},
+    {ill:SVG.palette, t:"Les couleurs et les gestes", p:"Un coup d'œil suffit pour savoir quoi traiter d'abord.", demo:true}
+  ];
+  let i=0;
+  const o=document.createElement('div'); o.className='onb'; document.body.appendChild(o);
+  const close=()=>{ LS.set('mp_onb',true); o.remove(); };
+  const draw=()=>{ const s=slides[i];
+    o.innerHTML=`<button class="skip">Passer</button>
+      <div class="slide"><div class="ill">${s.ill}</div><h2>${s.t}</h2><p>${s.p}</p>
+      ${s.demo?`<div class="demo card" style="padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px">
+        <div><span class="dot" style="background:var(--late);margin-right:8px"></span>En retard</div><div><span class="dot" style="background:var(--week);margin-right:8px"></span>Sous 7 jours</div>
+        <div><span class="dot" style="background:var(--month);margin-right:8px"></span>Sous 30 jours</div><div><span class="dot" style="background:var(--done);margin-right:8px"></span>Réglé</div></div>
+        <p style="font-size:15px;margin-top:16px">Glisse un courrier <b>←</b> pour « Payé », <b>→</b> pour « Contesté ».</p>`:''}</div>
+      <div class="dots">${slides.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+      <button class="btn" id="oNext">${i<slides.length-1?'Suivant':'Commencer'}</button>`;
+    o.querySelector('.skip').onclick=close;
+    o.querySelector('#oNext').onclick=()=>{ if(i<slides.length-1){ i++; draw(); } else close(); };
+  };
+  let sx=null; o.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  o.addEventListener('touchend',e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; if(dx<-60&&i<slides.length-1){i++;draw();} else if(dx>60&&i>0){i--;draw();} sx=null; });
+  draw();
+}
+
+/* ---------- feuilles ---------- */
+function sheet(title, html){
   const bg=document.createElement('div'); bg.className='sheet-bg';
-  bg.innerHTML=`<div class="sheet">${html}</div>`;
-  bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
+  bg.innerHTML=`<div class="sheet"><div class="grab"></div>${title!==null?`<div class="sh"><h2>${title}</h2><button class="x" data-close>${SVG.x}</button></div>`:''}${html}</div>`;
+  bg.close=()=>{ bg.classList.add('out'); setTimeout(()=>bg.remove(),200); };
+  bg.addEventListener('click',e=>{ if(e.target===bg) bg.close(); });
   $('#sheetHost').appendChild(bg);
-  bg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>bg.remove());
+  bg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>bg.close());
+  /* fermer en tirant vers le bas */
+  const sh=bg.querySelector('.sheet'); let y0=null, dy=0;
+  sh.addEventListener('touchstart',e=>{ y0 = sh.scrollTop<=0 ? e.touches[0].clientY : null; dy=0; },{passive:true});
+  sh.addEventListener('touchmove',e=>{ if(y0===null) return; dy=e.touches[0].clientY-y0; if(dy>0){ sh.style.transition='none'; sh.style.transform=`translateY(${dy}px)`; } },{passive:true});
+  sh.addEventListener('touchend',()=>{ if(y0===null) return; sh.style.transition=''; if(dy>110) bg.close(); else sh.style.transform=''; y0=null; });
   return bg;
 }
-
-/* ---------- menu ---------- */
-$('#bMenu').onclick = ()=>{
-  const s = sheet(`<h2>Menu <button class="x" data-close>✕</button></h2>
-   <div class="menu">
-    <button id="mAll">📋 Voir aussi les courriers réglés et « plus tard »</button>
-    <button id="mDos">🗂️ Mes dossiers (sociétés, perso, santé)</button>
-    <button id="mMany">📚 Rattrapage : plusieurs courriers d'un coup</button>
-    <button id="mLeg">🎨 Que veulent dire les couleurs ?</button>
-    <button id="mOut">🚪 Se déconnecter</button>
-   </div>`);
-  s.querySelector('#mAll').onclick=()=>{ s.remove(); filterTile = filterTile==='plustard'?'actifs':'plustard'; render(); toast(filterTile==='plustard'?'Affichage des échéances lointaines':'Retour aux courriers à suivre'); };
-  s.querySelector('#mDos').onclick=()=>{ s.remove(); openDossiers(); };
-  s.querySelector('#mMany').onclick=()=>{ s.remove(); openMany(); };
-  s.querySelector('#mLeg').onclick=()=>{ s.remove(); sheet(`<h2>Les couleurs <button class="x" data-close>✕</button></h2>
-    <div class="legend">
-     <div><i style="background:var(--late)"></i>En retard</div><div><i style="background:var(--red)"></i>À faire sous 7 jours</div>
-     <div><i style="background:var(--orange)"></i>Sous 30 jours</div><div><i style="background:var(--later)"></i>Plus tard</div>
-     <div><i style="background:var(--grey)"></i>Pas de date limite</div><div><i style="background:var(--blue)"></i>Contesté / échéancier</div>
-     <div><i style="background:var(--green)"></i>Payé ou rien à faire</div></div>
-    <p style="color:var(--muted);font-size:14px">Touche une case de couleur en haut de l'écran pour ne voir que ces courriers. Touche-la encore pour tout revoir.</p>`); };
-  s.querySelector('#mOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
-};
-
-/* ---------- dossiers ---------- */
 function openDossiers(){
-  const typeOpt = t => ['perso','societe','sante'].map(v=>`<option value="${v}" ${t===v?'selected':''}>${({perso:'Perso',societe:'Société',sante:'Santé'})[v]}</option>`).join('');
-  const s = sheet(`<h2>Mes dossiers <button class="x" data-close>✕</button></h2>
-    <p style="color:var(--muted);font-size:14px;margin-top:0">Mets le nom exact de tes sociétés : l'appli s'en sert pour ranger chaque courrier.</p>
-    <div id="dl">${dossiers.map(d=>`<div class="dosrow" data-id="${d.id}"><input class="in" value="${esc(d.nom)}"><select class="in">${typeOpt(d.type)}</select><button data-del>🗑️</button></div>`).join('')}</div>
-    <div style="height:10px"></div>
-    <button class="btn sec" id="dAdd">+ Ajouter un dossier</button>
-    <div style="height:10px"></div>
-    <button class="btn" id="dSave">Enregistrer</button>`);
-  s.querySelector('#dAdd').onclick=()=>{ const r=document.createElement('div'); r.className='dosrow'; r.innerHTML=`<input class="in" placeholder="Nom (ex. Feeling)"><select class="in">${typeOpt('societe')}</select><button data-del>🗑️</button>`; s.querySelector('#dl').appendChild(r); bindDel(); r.querySelector('input').focus(); };
-  function bindDel(){ s.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const row=b.closest('.dosrow'); const id=row.dataset.id; if(id && docs.some(d=>d.dossier_id===id)){ toast('Ce dossier contient des courriers : déplace-les avant de le supprimer.'); return; } row.dataset.deleted='1'; row.classList.add('hidden'); }); }
+  const typeOpt=t=>['perso','societe','sante'].map(v=>`<option value="${v}" ${t===v?'selected':''}>${({perso:'Perso',societe:'Société',sante:'Santé'})[v]}</option>`).join('');
+  const s=sheet('Mes dossiers', `
+    <p style="color:var(--sub);font-size:14px;margin:0 0 12px">Mets le nom exact de tes sociétés : l'appli s'en sert pour ranger chaque courrier. Les sous-dossiers (Amendes, URSSAF, Impôts…) se créent tout seuls.</p>
+    <div class="card" id="dl">${dossiers.map(d=>`<div class="dosedit" data-id="${d.id}"><input value="${esc(d.nom)}"><select>${typeOpt(d.type)}</select><button data-del>−</button></div>`).join('')}</div>
+    <div class="gap"></div><button class="btn sec" id="dAdd">Ajouter un dossier</button>
+    <div class="gap"></div><button class="btn" id="dSave">Enregistrer</button>`);
+  const bindDel=()=>s.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const r=b.closest('.dosedit'), id=r.dataset.id; if(id&&docs.some(d=>d.dossier_id===id)){ toast('Ce dossier contient des courriers : déplace-les avant.'); return; } r.dataset.deleted='1'; r.hidden=true; });
+  s.querySelector('#dAdd').onclick=()=>{ const r=document.createElement('div'); r.className='dosedit'; r.innerHTML=`<input placeholder="Nom (ex. Feeling)"><select>${typeOpt('societe')}</select><button data-del>−</button>`; s.querySelector('#dl').appendChild(r); bindDel(); r.querySelector('input').focus(); };
   bindDel();
   s.querySelector('#dSave').onclick=async()=>{
-    const rows=[...s.querySelectorAll('.dosrow')]; let i=1;
-    for(const r of rows){
+    const b=s.querySelector('#dSave'); b.disabled=true; b.innerHTML='<span class="spin"></span>'; let i=1;
+    for(const r of s.querySelectorAll('.dosedit')){
       const id=r.dataset.id, nom=r.querySelector('input').value.trim(), type=r.querySelector('select').value;
       if(r.dataset.deleted){ if(id) await sb.from('dossiers').delete().eq('id',id); continue; }
       if(!nom) continue;
-      if(id) await sb.from('dossiers').update({nom,type,ordre:i}).eq('id',id);
-      else await sb.from('dossiers').insert({nom,type,ordre:i});
+      if(id) await sb.from('dossiers').update({nom,type,ordre:i}).eq('id',id); else await sb.from('dossiers').insert({nom,type,ordre:i});
       i++;
     }
-    s.remove(); await loadAll(); render(); toast('Dossiers enregistrés');
+    s.close(); await loadAll(); render(); toast('Dossiers enregistrés');
   };
 }
-
-/* ---------- images ---------- */
-async function compress(file){
-  if(file.type==='application/pdf') return { blob:file, ext:'pdf', mime:'application/pdf' };
-  let img;
-  try{ img = await createImageBitmap(file, { imageOrientation:'from-image' }); }
-  catch(e){ img = await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=URL.createObjectURL(file); }); }
-  const max=1600, w=img.width, h=img.height, k=Math.min(1, max/Math.max(w,h));
-  const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const blob = await new Promise(r=>c.toBlob(r,'image/jpeg',0.78));
-  return { blob, ext:'jpg', mime:'image/jpeg' };
-}
-const toB64 = blob => new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
-
 
 /* ---------- mode scan (repris de Trajeo, réglé pour le texte fin) ---------- */
 async function loadSrc(file){let img;try{img=await createImageBitmap(file)}catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
@@ -447,219 +822,275 @@ $('#scnR').onclick=()=>{ const r=scan&&scan.resolve; scan=null; $('#scn').hidden
 $('#scnOk').onclick=async()=>{ if(!scan) return; const b=$('#scnOk'); b.disabled=true; b.textContent='Scan en cours…';
   await new Promise(r=>setTimeout(r,30));
   let blob=null; try{ blob=await warpScan(scan.src,scan.q); }catch(e){ console.error(e); }
-  const r=scan.resolve; scan=null; $('#scn').hidden=true; b.disabled=false; b.textContent='✓ Valider la page'; r(blob); };
+  const r=scan.resolve; scan=null; $('#scn').hidden=true; b.disabled=false; b.textContent='Valider la page'; r(blob); };
 /* Scan automatique (rattrapage) : même traitement, sans écran de vérification */
 async function autoScan(file){ const src=await loadSrc(file); return warpScan(src, detectQuad(src)); }
 
-/* ---------- scanner un courrier ---------- */
-let pending = [];
-$('#bScan').onclick = ()=>{ pending=[]; openScan(); };
+
+
+/* ---------- images ---------- */
+async function compress(file){
+  if(file.type==='application/pdf') return { blob:file, ext:'pdf', mime:'application/pdf' };
+  let img; try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ img=await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=URL.createObjectURL(file); }); }
+  const k=Math.min(1,2400/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return { blob: await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)), ext:'jpg', mime:'image/jpeg' };
+}
+const toB64 = blob => new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+
+/* ---------- scanner ---------- */
+let pending=[];
+$('#bScan').onclick=()=>{ pending=[]; openScan(); };
 function openScan(){
-  const s = sheet(`<h2>Nouveau courrier <button class="x" data-close>✕</button></h2>
-    <p style="color:var(--muted);font-size:14.5px;margin-top:0">Prends en photo <b>toutes les pages</b> de ce courrier (recto et verso), puis touche « Lire et ranger ».</p>
+  const s=sheet('Nouveau courrier', `
     <div class="pages" id="pgs"></div>
     <button class="btn" id="sGo" disabled>Lire et ranger</button>
-    <p style="color:var(--muted);font-size:13px">Astuce iPhone : « Choisir un fichier » → « Scanner des documents » donne des scans bien nets.</p>`);
+    <p class="note" id="sNote">Photographie toutes les pages du courrier, recto et verso.</p>
+    <div class="gap"></div>
+    <div class="card"><div class="choice" id="cMany"><span class="av">${SVG.stack}</span><span><div class="t">Plusieurs courriers d'un coup</div><div class="s">Rattrapage : 1 photo = 1 courrier</div></span></div></div>`);
   const draw=()=>{
     s.querySelector('#pgs').innerHTML = pending.map((p,i)=> p.mime==='application/pdf'
-      ? `<div class="pg">PDF<br>${esc(p.name)}<button data-rm="${i}">✕</button></div>`
-      : `<div class="pg" style="background-image:url(${p.url})"><button data-rm="${i}">✕</button></div>`).join('') +
-      `<button class="addpg" id="pAdd">${pending.length?'+ Page':'📷<br>Photo'}</button>`;
-    s.querySelector('#pAdd').onclick=()=>$('#fileOne').click();
+      ? `<div class="pg">PDF<br>${esc(p.name)}<button class="rm" data-rm="${i}">×</button></div>`
+      : `<div class="pg" style="background-image:url(${p.url})"><span class="no">${i+1}</span><button class="rm" data-rm="${i}">×</button></div>`).join('') +
+      `<label class="addpg" for="fileOne">${SVG.cam}${pending.length?'Ajouter<br>une page':'Prendre<br>en photo'}</label>`;
     s.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ pending.splice(+b.dataset.rm,1); draw(); });
-    s.querySelector('#sGo').disabled = !pending.length;
+    const go=s.querySelector('#sGo'); go.disabled=!pending.length; go.textContent=pending.length>1?`Lire et ranger (${pending.length} pages)`:'Lire et ranger';
   };
-  $('#fileOne').onchange = async e=>{
+  s.querySelector('#cMany').onclick=()=>{ s.close(); openMany(); };
+  $('#fileOne').onchange=async e=>{
     const files=[...e.target.files]; e.target.value='';
     for(const f of files){
-      if(f.type==='application/pdf'){ const c=await compress(f); pending.push({...c, name:f.name}); continue; }
-      let blob;
-      try{ blob = await scanPage(f); }catch(err){ console.error(err); const c=await compress(f); blob=c.blob; }
+      if(f.type==='application/pdf'){ const c=await compress(f); pending.push({...c,name:f.name}); continue; }
+      let blob; try{ blob=await scanPage(f); }catch(err){ console.error(err); blob=(await compress(f)).blob; }
       if(blob==='retake'){ draw(); $('#fileOne').click(); return; }
       if(!blob){ toast('Scan impossible, réessaie.'); continue; }
       pending.push({ blob, ext:'jpg', mime:'image/jpeg', name:f.name, url:URL.createObjectURL(blob) });
     }
     draw();
   };
-  s.querySelector('#sGo').onclick = async ()=>{
-    const b=s.querySelector('#sGo'); b.disabled=true; b.innerHTML='<span class="spin"></span> Lecture en cours…';
-    try{ const id = await processCourrier(pending); s.remove(); await loadAll(); render(); openDoc(id, true); }
-    catch(err){ console.error(err); b.disabled=false; b.textContent='Réessayer'; toast("Envoi impossible. Vérifie ta connexion et réessaie."); }
+  s.querySelector('#sGo').onclick=async()=>{
+    const b=s.querySelector('#sGo'); b.disabled=true; b.innerHTML='<span class="spin"></span> Envoi…';
+    try{ await submitCourrier(pending); pending=[]; s.close(); toast("C'est envoyé. L'IA le lit, tu peux scanner le suivant.", {action:'Scanner', fn:()=>openScan(), ms:4500}); }
+    catch(err){ console.error(err); b.disabled=false; b.textContent='Réessayer'; toast('Envoi impossible. Vérifie ta connexion.'); }
   };
   draw();
-  setTimeout(()=>$('#fileOne').click(), 50);
 }
+function openMany(){
+  const s=sheet('Rattrapage', `<p style="margin:0 0 6px">Choisis plusieurs photos d'un coup : <b>chaque photo = un courrier</b>. L'appli les scanne, les lit et les range toute seule.</p>
+    <p style="color:var(--sub);font-size:14px;margin:0 0 16px">Pour un courrier de plusieurs pages, prends seulement la 1ʳᵉ page, ou utilise le scan normal.</p>
+    <button class="btn" id="mGo">Choisir les photos</button>`);
+  s.querySelector('#mGo').onclick=()=>{ s.close(); $('#fileMany').click(); };
+}
+$('#fileMany').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
+  if(nav.tab!=='home'){ nav={tab:'home'}; render('f'); }
+  let ko=0; upCount=files.length; paintQueue();
+  for(const f of files){
+    try{ let c; if(f.type==='application/pdf') c=await compress(f); else { try{ c={blob:await autoScan(f),ext:'jpg',mime:'image/jpeg'}; }catch(_){ c=await compress(f); } }
+      await submitCourrier([c]); }
+    catch(err){ console.error(err); ko++; }
+    upCount--; paintQueue();
+  }
+  if(ko) toast(`${plural(ko,'photo')} n'a pas pu être envoyée.`);
+};
 
-/* Envoie les pages, lit le courrier avec l'IA, range et repère les doublons */
-async function processCourrier(pages){
-  const { data:row, error } = await sb.from('documents').insert({ titre:'Lecture en cours…', statut:'a_traiter' }).select().single();
+/* ---------- envoi puis lecture IA en arrière-plan ---------- */
+const iaQueue=[]; let iaBusy=false, upCount=0;
+function paintQueue(){
+  const n=iaQueue.length+(iaBusy?1:0), pill=$('#qpill'); if(!pill) return;
+  if(!n && !upCount){ pill.hidden=true; return; }
+  pill.hidden=false; pill.innerHTML=`<span class="spin" style="width:14px;height:14px;border-width:2px"></span>${upCount?`Envoi de ${plural(upCount,'photo')}…`:`L'IA lit ${n>1?n+' courriers':'ton courrier'}…`}`;
+}
+async function submitCourrier(pages){
+  const { data:row, error } = await sb.from('documents').insert({ titre:READING, statut:'a_traiter' }).select().single();
   if(error) throw error;
   const paths=[];
   for(let i=0;i<pages.length;i++){
     const p=pages[i], path=`${user.id}/${row.id}/${i+1}.${p.ext}`;
-    const up = await sb.storage.from('scans').upload(path, p.blob, { contentType:p.mime, upsert:true });
-    if(up.error) throw up.error;
+    const up=await sb.storage.from('scans').upload(path, p.blob, { contentType:p.mime, upsert:true });
+    if(up.error){ await sb.from('documents').update({titre:'Courrier à compléter'}).eq('id',row.id); throw up.error; }
     paths.push(path);
   }
-  let patch = { fichiers:paths, titre:'Courrier à compléter' }, iaErr=null;
-  try{ Object.assign(patch, await readIA(pages, row.id)); }
-  catch(e){ console.warn('IA', e); iaErr = String(e.message||e); }
-  await sb.from('documents').update(patch).eq('id', row.id);
-  if(iaErr) sessionStorage.setItem('noia_'+row.id, iaErr);
+  await sb.from('documents').update({fichiers:paths}).eq('id',row.id);
+  row.fichiers=paths; row._busy=true; docs.unshift(row); render();
+  iaQueue.push({id:row.id, pages}); paintQueue(); runQueue();
   return row.id;
 }
-/* Lecture par l'IA, avec un 2e essai automatique */
+async function runQueue(){
+  if(iaBusy) return; iaBusy=true;
+  while(iaQueue.length){
+    const job=iaQueue.shift(); paintQueue();
+    try{
+      const pages = job.pages || await downloadPages(docs.find(d=>d.id===job.id));
+      const patch = await readIA(pages, job.id);
+      localPatch(job.id, {...patch, _busy:false});
+      await sb.from('documents').update(patch).eq('id',job.id);
+      sessionStorage.removeItem('noia_'+job.id);
+      toVerify.add(job.id);
+      if(!$('#sheetHost').children.length) toast(`Lu : ${patch.titre}`, {action:'Vérifier', fn:()=>openVerify(job.id)});
+    }catch(e){
+      console.warn(e);
+      const msg=String(e.message||e); sessionStorage.setItem('noia_'+job.id,msg);
+      localPatch(job.id,{titre:'Courrier à compléter', _busy:false});
+      await sb.from('documents').update({titre:'Courrier à compléter'}).eq('id',job.id);
+      toast("Un courrier n'a pas pu être lu.", {action:'Voir', fn:()=>openDoc(job.id)});
+    }
+    render();
+  }
+  iaBusy=false; paintQueue();
+}
+async function downloadPages(d){
+  const pages=[];
+  for(const p of (d&&d.fichiers)||[]){ const { data, error } = await sb.storage.from('scans').download(p); if(error) throw error; pages.push({ blob:data, mime:p.endsWith('.pdf')?'application/pdf':'image/jpeg' }); }
+  if(!pages.length) throw new Error('Aucune photo enregistrée');
+  return pages;
+}
+function resumeReading(){
+  docs.filter(d=>d.titre===READING && !iaQueue.some(j=>j.id===d.id)).forEach(d=>{
+    if((d.fichiers||[]).length){ d._busy=true; iaQueue.push({id:d.id}); }
+    else saveDoc(d.id,{titre:'Courrier à compléter'},{silent:true});
+  });
+  paintQueue(); runQueue();
+}
 async function callIA(payload){
   let last;
   for(let essai=0; essai<2; essai++){
     try{
-      const { data:ia, error } = await sb.functions.invoke('lire-courrier', { body: payload });
+      const { data:ia, error } = await sb.functions.invoke('lire-courrier',{ body:payload });
       if(error){ let msg=error.message; try{ const j=await error.context.json(); if(j&&j.error) msg=j.error; }catch(_){} throw new Error(msg); }
-      if(!ia || ia.error) throw new Error((ia&&ia.error)||'Réponse vide');
+      if(!ia||ia.error) throw new Error((ia&&ia.error)||'Réponse vide');
       return ia;
     }catch(e){ last=e; await new Promise(r=>setTimeout(r,1500)); }
   }
   throw last;
 }
 async function readIA(pages, id){
-  const payload = { today: todayISO(), dossiers: dossiers.map(d=>({id:d.id, nom:d.nom, type:d.type})), pages: [] };
-  for(const p of pages) payload.pages.push({ type: p.mime==='application/pdf'?'pdf':'image', data: await toB64(p.blob) });
-  const ia = await callIA(payload);
-  const patch = {
-    titre: ia.titre || 'Courrier', organisme: ia.organisme || null, categorie: CATS.includes(ia.categorie)? ia.categorie : 'Courrier divers',
-    dossier_id: dossiers.some(d=>d.id===ia.dossier_id) ? ia.dossier_id : null,
-    reference: ia.reference || null, montant: (typeof ia.montant==='number') ? ia.montant : (ia.montant&&!isNaN(parseFloat(String(ia.montant).replace(',','.')))? parseFloat(String(ia.montant).replace(/\s/g,'').replace(',','.')) : null),
-    date_document: validDate(ia.date_document), echeance: validDate(ia.echeance),
-    resume: ia.resume || null, action: ia.action || null,
-    statut: (ia.rien_a_faire ? 'classe' : 'a_traiter')
-  };
-  patch.empreinte = normRef(patch.reference) || null;
-  const dup = findDuplicate({ ...patch, id });
-  patch.doublon_de = dup ? dup.id : null;
+  const payload={ today:todayISO(), dossiers:dossiers.map(d=>({id:d.id,nom:d.nom,type:d.type})), pages:[] };
+  for(const p of pages) payload.pages.push({ type:p.mime==='application/pdf'?'pdf':'image', data:await toB64(p.blob) });
+  const ia=await callIA(payload);
+  const num=v=> typeof v==='number'? v : (v!=null && !isNaN(parseFloat(String(v).replace(/\s/g,'').replace(',','.'))) ? parseFloat(String(v).replace(/\s/g,'').replace(',','.')) : null);
+  const patch={ titre:ia.titre||'Courrier', organisme:ia.organisme||null, categorie:CATS.includes(ia.categorie)?ia.categorie:'Courrier divers',
+    dossier_id:dossiers.some(d=>d.id===ia.dossier_id)?ia.dossier_id:null, reference:ia.reference||null, montant:num(ia.montant),
+    date_document:validDate(ia.date_document), echeance:validDate(ia.echeance), resume:ia.resume||null, action:ia.action||null,
+    statut:ia.rien_a_faire?'classe':'a_traiter' };
+  patch.empreinte=normRef(patch.reference)||null;
+  const dup=findDuplicate({...patch,id}); patch.doublon_de=dup?dup.id:null;
   return patch;
 }
-/* Relire un courrier déjà enregistré */
-async function relire(d){
-  const pages=[];
-  for(const p of (d.fichiers||[])){
-    const { data, error } = await sb.storage.from('scans').download(p);
-    if(error) throw error;
-    pages.push({ blob:data, mime: p.endsWith('.pdf')?'application/pdf':'image/jpeg' });
-  }
-  if(!pages.length) throw new Error('Aucune photo');
-  const patch = await readIA(pages, d.id);
-  await sb.from('documents').update(patch).eq('id', d.id);
-}
-function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'') ? s : null; }
+function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:null; }
 function findDuplicate(d){
-  const ref = normRef(d.reference);
-  return docs.find(o=>{
-    if(o.id===d.id) return false;
-    if(ref && ref.length>=5 && normRef(o.reference)===ref) return true;
-    if(d.organisme && o.organisme && d.montant!=null && o.montant!=null && d.date_document && o.date_document)
-      return o.organisme.toLowerCase()===d.organisme.toLowerCase() && Number(o.montant)===Number(d.montant) && o.date_document===d.date_document;
-    return false;
-  });
+  const ref=normRef(d.reference);
+  return docs.find(o=>{ if(o.id===d.id||o.titre===READING) return false;
+    if(ref&&ref.length>=5&&normRef(o.reference)===ref) return true;
+    if(d.organisme&&o.organisme&&d.montant!=null&&o.montant!=null&&d.date_document&&o.date_document) return o.organisme.toLowerCase()===d.organisme.toLowerCase()&&Number(o.montant)===Number(d.montant)&&o.date_document===d.date_document;
+    return false; });
 }
 
-/* ---------- rattrapage : plusieurs courriers ---------- */
-function openMany(){
-  const s = sheet(`<h2>Rattrapage <button class="x" data-close>✕</button></h2>
-   <p style="font-size:15px;margin-top:0">Pour vider la pile : choisis plusieurs photos d'un coup. <b>Chaque photo = un courrier.</b></p>
-   <p style="color:var(--muted);font-size:14px">Pour un courrier de plusieurs pages, prends seulement la 1ʳᵉ page (celle avec le montant et la date), ou utilise le bouton normal « Scanner un courrier ».</p>
-   <button class="btn" id="mGo">Choisir les photos</button>`);
-  s.querySelector('#mGo').onclick=()=>{ s.remove(); $('#fileMany').click(); };
+/* ---------- aperçu du scan ---------- */
+async function signed(path){ const { data } = await sb.storage.from('scans').createSignedUrl(path,3600); return data&&data.signedUrl; }
+function fillPreview(root, d){
+  const p=(d.fichiers||[])[0], el=root.querySelector('.preview'); if(!el) return;
+  if(!p){ el.remove(); return; }
+  if(p.endsWith('.pdf')){ el.classList.add('pdf'); el.textContent='📄 Ouvrir le PDF'; }
+  signed(p).then(u=>{ if(!u) return; el.href=u; el.target='_blank'; if(!p.endsWith('.pdf')) el.style.backgroundImage=`url(${u})`; });
+  const th=root.querySelector('#th');
+  if(th) (d.fichiers||[]).slice(1).forEach(async(q,i)=>{ const u=await signed(q); const a=th.children[i]; if(!a||!u) return; a.href=u; a.target='_blank'; if(q.endsWith('.pdf')) a.textContent='PDF'; else { a.textContent=''; a.style.backgroundImage=`url(${u})`; } });
 }
-$('#fileMany').onchange = async e=>{
-  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
-  const box=$('#batch'); box.classList.remove('hidden');
-  let ok=0, ko=0;
-  for(let i=0;i<files.length;i++){
-    box.innerHTML=`📚 Lecture du courrier ${i+1} sur ${files.length}… Garde l'appli ouverte.<div class="track"><i style="width:${Math.round(i/files.length*100)}%"></i></div>`;
-    try{ let c;
-      if(files[i].type==='application/pdf') c=await compress(files[i]);
-      else { try{ c={ blob: await autoScan(files[i]), ext:'jpg', mime:'image/jpeg' }; }catch(e){ c=await compress(files[i]); } }
-      await processCourrier([c]); ok++; await loadAll(); render(); }
-    catch(err){ console.error(err); ko++; }
-  }
-  box.classList.add('hidden');
-  toast(`${ok} courrier(s) rangé(s)${ko?` · ${ko} en erreur`:''}`, 4000);
-  await loadAll(); render();
-};
+
+/* ---------- écran « Vérifie » ---------- */
+function openVerify(id){
+  const d=docs.find(x=>x.id===id); if(!d){ toVerify.del(id); return; }
+  const left=toVerify.list().filter(x=>x!==id).length, e=etat(d);
+  const s=sheet(null, `
+    <div class="sh"><span class="cap">Vérifie ce que l'IA a compris</span><button class="x" data-close>${SVG.x}</button></div>
+    <a class="preview">${(d.fichiers||[]).length>1?`<span>${d.fichiers.length} pages</span>`:''}</a>
+    <div class="dtop">
+      ${d.organisme?`<div class="org">${esc(d.organisme)}</div>`:''}
+      <div class="ttl">${esc(d.titre||'Courrier')}</div>
+      ${d.montant!=null?`<div class="big num">${euros(d.montant)}</div>`:''}
+      <div><span class="pill" style="background:color-mix(in srgb, ${e.c} 15%, var(--card));color:${e.c}"><span class="dot" style="background:${e.c}"></span>${esc(e.t)}${d.echeance&&isOpen(d)?` · ${fdate(d.echeance)}`:''}</span></div>
+    </div>
+    <div class="card fields vlist">
+      <div class="f"><label>Rangé dans</label><span class="v">${esc(dosName(d.dossier_id))} › ${esc(CAT_LABEL[d.categorie]||'Divers')}</span></div>
+      ${d.reference?`<div class="f"><label>Référence</label><span class="v">${esc(d.reference)}</span></div>`:''}
+      ${d.date_document?`<div class="f"><label>Date du courrier</label><span class="v">${fdate(d.date_document)}</span></div>`:''}
+    </div>
+    ${d.doublon_de?`<div class="card info err"><div class="k">Doublon probable</div>Tu as déjà un courrier qui ressemble à celui-ci. Ouvre « Corriger » pour décider.</div>`:''}
+    ${d.resume?`<div class="card info"><div class="k">En bref</div>${esc(d.resume)}</div>`:''}
+    ${d.action&&isOpen(d)?`<div class="card info act"><div class="k">À faire</div>${esc(d.action)}</div>`:''}
+    <div class="row2"><button class="btn sec" id="vFix">Corriger</button><button class="btn" id="vOk">${SVG.check} C'est bon</button></div>
+    ${left?`<p class="note">${plural(left,'autre courrier')} à vérifier ensuite</p>`:''}`);
+  fillPreview(s, d);
+  s.querySelector('#vOk').onclick=()=>{ toVerify.del(id); s.close(); render(); const next=toVerify.list()[0]; if(next) setTimeout(()=>openVerify(next),230); };
+  s.querySelector('#vFix').onclick=()=>{ toVerify.del(id); s.close(); setTimeout(()=>openDoc(id),210); };
+}
 
 /* ---------- fiche d'un courrier ---------- */
-async function openDoc(id, fresh){
-  const d = docs.find(x=>x.id===id); if(!d) return;
-  const noIA = sessionStorage.getItem('noia_'+id);
-  const dup = d.doublon_de ? docs.find(x=>x.id===d.doublon_de) : null;
-  const s = sheet(`<h2>${fresh?(noIA?'📄 Courrier enregistré':'✅ Courrier rangé'):'Courrier'} <button class="x" data-close>✕</button></h2>
-   <div class="thumbs" id="th">${(d.fichiers||[]).map(()=>'<a>…</a>').join('')}</div>
-   ${dup?`<div class="box dup"><b>Doublon probable</b>Ce courrier ressemble à « ${esc(dup.titre)} » (${fdate(dup.date_document)||'même référence'}).
-      <div class="row" style="margin-top:10px"><button class="btn danger" id="dDel2">Supprimer ce doublon</button><button class="btn sec" id="dKeep">Ce n'est pas un doublon</button></div></div>`:''}
-   ${(noIA||!d.resume)?`<div class="box warn"><b>${noIA?'La lecture automatique a échoué':'Pas encore lu par l\'IA'}</b>Touche « Relire » pour réessayer, ou remplis les cases à la main.${noIA?`<div style="font-size:12px;color:var(--muted);margin-top:6px">Détail : ${esc(noIA)}</div>`:''}
-      <div style="height:10px"></div><button class="btn" id="dRelire">🔄 Relire avec l'IA</button></div>`:''}
-   ${d.resume?`<div class="box ia"><b>En résumé</b>${esc(d.resume)}</div>`:''}
-   ${d.action?`<div class="box warn"><b>Ce que tu dois faire</b>${esc(d.action)}</div>`:''}
-   <label class="f">Où en es-tu ?</label>
-   <div class="status" id="st">${Object.entries(STATUTS).map(([k,v])=>`<button data-k="${k}">${v.t}</button>`).join('')}</div>
-   <label class="f">Titre</label><input class="in" id="fT" value="${esc(d.titre)}">
-   <div class="row"><div><label class="f">Date limite</label><input class="in" id="fE" type="date" value="${d.echeance||''}"></div>
-        <div><label class="f">Montant (€)</label><input class="in" id="fM" inputmode="decimal" value="${d.montant??''}"></div></div>
-   <label class="f">Dossier</label><select class="in" id="fD"><option value="">Non classé</option>${dossiers.map(x=>`<option value="${x.id}" ${x.id===d.dossier_id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select>
-   <div class="row"><div><label class="f">Organisme</label><input class="in" id="fO" value="${esc(d.organisme)}"></div>
-        <div><label class="f">Type</label><select class="in" id="fC">${CATS.map(c=>`<option ${c===d.categorie?'selected':''}>${c}</option>`).join('')}</select></div></div>
-   <div class="row"><div><label class="f">Référence</label><input class="in" id="fR" value="${esc(d.reference)}"></div>
-        <div><label class="f">Date du courrier</label><input class="in" id="fDd" type="date" value="${d.date_document||''}"></div></div>
-   <label class="f">Ma note</label><textarea class="in" id="fN" placeholder="Ex. appelé le 16/12, payé par virement…">${esc(d.note)}</textarea>
-   <div style="height:14px"></div>
-   <button class="btn" id="dSave">Enregistrer</button>
-   <div style="height:10px"></div>
-   <button class="btn danger" id="dDel">Supprimer ce courrier</button>`);
-  let statut = d.statut;
-  const paintSt=()=>s.querySelectorAll('#st button').forEach(b=>{ const on=b.dataset.k===statut; b.classList.toggle('on',on); b.style.background=on?STATUTS[b.dataset.k].c:'#fff'; b.style.borderColor=on?STATUTS[b.dataset.k].c:'var(--line)'; });
-  s.querySelectorAll('#st button').forEach(b=>b.onclick=()=>{ statut=b.dataset.k; paintSt(); });
-  paintSt();
-
-  // miniatures
-  (d.fichiers||[]).forEach(async (p,i)=>{
-    const { data } = await sb.storage.from('scans').createSignedUrl(p, 3600);
-    const a = s.querySelectorAll('#th a')[i]; if(!a||!data) return;
-    a.href = data.signedUrl; a.target='_blank';
-    if(p.endsWith('.pdf')) a.textContent='📄 PDF'; else { a.textContent=''; a.style.backgroundImage=`url(${data.signedUrl})`; }
-  });
-
-  s.querySelector('#dSave').onclick=async()=>{
-    const m = s.querySelector('#fM').value.replace(/\s/g,'').replace(',','.');
-    const patch = { statut, titre:s.querySelector('#fT').value.trim()||'Courrier', echeance:s.querySelector('#fE').value||null,
-      montant: m===''?null:(isNaN(+m)?null:+m), dossier_id:s.querySelector('#fD').value||null, organisme:s.querySelector('#fO').value.trim()||null,
-      categorie:s.querySelector('#fC').value, reference:s.querySelector('#fR').value.trim()||null, date_document:s.querySelector('#fDd').value||null,
-      note:s.querySelector('#fN').value.trim()||null, updated_at:new Date().toISOString() };
-    patch.empreinte = normRef(patch.reference)||null;
-    const { error } = await sb.from('documents').update(patch).eq('id',id);
-    if(error){ toast('Enregistrement impossible'); return; }
-    sessionStorage.removeItem('noia_'+id);
-    s.remove(); await loadAll(); render(); toast('Enregistré');
+function openDoc(id){
+  const d=docs.find(x=>x.id===id); if(!d) return;
+  const noIA=sessionStorage.getItem('noia_'+id), dup=d.doublon_de?docs.find(x=>x.id===d.doublon_de):null, e=etat(d);
+  const s=sheet(null, `
+    <div class="sh"><span class="cap">${esc(dosName(d.dossier_id))} › ${esc(CAT_LABEL[d.categorie]||'Divers')}</span><button class="x" data-close>${SVG.x}</button></div>
+    <a class="preview">${(d.fichiers||[]).length>1?`<span>${d.fichiers.length} pages</span>`:''}</a>
+    <div class="dtop">
+      ${d.organisme?`<div class="org">${esc(d.organisme)}</div>`:''}
+      <div class="ttl">${esc(d.titre||'Courrier')}</div>
+      ${d.montant!=null?`<div class="big num">${euros(d.montant)}</div>`:''}
+      <div><span class="pill" id="pill" style="background:color-mix(in srgb, ${e.c} 15%, var(--card));color:${e.c}"><span class="dot" style="background:${e.c}"></span>${esc(e.t)}${d.echeance&&isOpen(d)?` · ${fdate(d.echeance)}`:''}</span></div>
+    </div>
+    ${isDue(d)?`<button class="btn green" id="dPaid">${SVG.check} J'ai payé</button><div class="gap"></div>`:''}
+    ${dup?`<div class="card info err"><div class="k">Doublon probable</div>Ressemble à « ${esc(dup.titre)} »${dup.date_document?' du '+fdate(dup.date_document):''}.<div class="gap"></div><div class="row2"><button class="btn red" id="dDel2" style="padding:11px">Supprimer</button><button class="btn sec" id="dKeep" style="padding:11px">Garder</button></div></div>`:''}
+    ${(noIA||!d.resume)?`<div class="card info err"><div class="k">${noIA?'Lecture automatique échouée':'Pas encore lu'}</div>Relance la lecture, ou remplis les infos à la main.${noIA?`<div style="font-size:12px;color:var(--sub);margin-top:6px">${esc(noIA)}</div>`:''}<div class="gap"></div><button class="btn" id="dRelire" style="padding:12px">Relire avec l'IA</button></div>`:''}
+    ${d.resume?`<div class="card info"><div class="k">En bref</div>${esc(d.resume)}</div>`:''}
+    ${d.action&&isOpen(d)?`<div class="card info act"><div class="k">À faire</div>${esc(d.action)}</div>`:''}
+    <div class="secttl">Statut</div>
+    <div class="statusbar" id="st">${Object.entries(STATUTS).map(([k,v])=>`<button data-k="${k}"><span class="dot" style="background:${v.c}"></span>${v.t}</button>`).join('')}</div>
+    <div class="secttl">Détails</div>
+    <div class="card fields">
+      <div class="f"><label>Titre</label><input id="fT" value="${esc(d.titre)}"></div>
+      <div class="f"><label>Montant</label><input id="fM" inputmode="decimal" placeholder="0,00 €" value="${d.montant!=null?String(d.montant).replace('.',','):''}"></div>
+      <div class="f"><label>Date limite</label><input id="fE" type="date" value="${d.echeance||''}"></div>
+      <div class="f"><label>Dossier</label><select id="fD"><option value="">Non classé</option>${dossiers.map(x=>`<option value="${x.id}" ${x.id===d.dossier_id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>
+      <div class="f"><label>Sous-dossier</label><select id="fC">${CATS.map(c=>`<option value="${esc(c)}" ${c===(d.categorie||'Courrier divers')?'selected':''}>${esc(CAT_LABEL[c])}</option>`).join('')}</select></div>
+      <div class="f"><label>Organisme</label><input id="fO" value="${esc(d.organisme)}"></div>
+      <div class="f"><label>Référence</label><input id="fR" value="${esc(d.reference)}"></div>
+      <div class="f"><label>Date courrier</label><input id="fDd" type="date" value="${d.date_document||''}"></div>
+      <div class="f"><label>Note</label><textarea id="fN" rows="2" placeholder="Ex. payé par virement le 16/12">${esc(d.note)}</textarea></div>
+    </div>
+    ${(d.fichiers||[]).length>1?`<div class="thumbs" id="th">${d.fichiers.slice(1).map(()=>'<a>…</a>').join('')}</div>`:''}
+    <button class="btn" id="dSave" hidden>Enregistrer les modifications</button>
+    <div class="gap"></div>
+    <button class="btn red" id="dDel">Supprimer ce courrier</button>`);
+  fillPreview(s, d);
+  /* statut : enregistré tout de suite */
+  const paint=()=>s.querySelectorAll('#st button').forEach(b=>{ const on=b.dataset.k===d.statut, c=STATUTS[b.dataset.k].c; b.classList.toggle('on',on); b.style.background=on?c:''; b.querySelector('.dot').style.background=on?'#fff':c; });
+  s.querySelectorAll('#st button').forEach(b=>b.onclick=()=>{ if(b.dataset.k===d.statut) return; saveDoc(id,{statut:b.dataset.k, updated_at:new Date().toISOString()}); paint(); const pd=s.querySelector('#dPaid'); if(pd && !isDue(d)) pd.remove(); });
+  paint();
+  const pd=s.querySelector('#dPaid'); if(pd) pd.onclick=()=>{ s.close(); setStatus(id,'paye'); };
+  /* champs : bouton Enregistrer seulement si on modifie */
+  const sv=s.querySelector('#dSave');
+  s.querySelectorAll('.fields input,.fields select,.fields textarea').forEach(i=>i.addEventListener('input',()=>sv.hidden=false));
+  sv.onclick=()=>{
+    const m=s.querySelector('#fM').value.replace(/[\s€]/g,'').replace(',','.');
+    const patch={ titre:s.querySelector('#fT').value.trim()||'Courrier', echeance:s.querySelector('#fE').value||null, montant:m===''?null:(isNaN(+m)?null:+m),
+      dossier_id:s.querySelector('#fD').value||null, categorie:s.querySelector('#fC').value, organisme:s.querySelector('#fO').value.trim()||null,
+      reference:s.querySelector('#fR').value.trim()||null, date_document:s.querySelector('#fDd').value||null, note:s.querySelector('#fN').value.trim()||null, updated_at:new Date().toISOString() };
+    patch.empreinte=normRef(patch.reference)||null;
+    sessionStorage.removeItem('noia_'+id); s.close(); saveDoc(id,patch); toast('Enregistré');
   };
-  const del = async ()=>{
-    if(!confirm('Supprimer définitivement ce courrier et ses photos ?')) return;
-    if((d.fichiers||[]).length) await sb.storage.from('scans').remove(d.fichiers);
-    await sb.from('documents').delete().eq('id',id);
-    s.remove(); await loadAll(); render(); toast('Supprimé');
-  };
-  s.querySelector('#dDel').onclick = del;
+  const del=()=>{ if(!confirm('Supprimer définitivement ce courrier et ses photos ?')) return;
+    s.close(); docs=docs.filter(x=>x.id!==id); toVerify.del(id); render(); toast('Supprimé');
+    (async()=>{ if((d.fichiers||[]).length) await sb.storage.from('scans').remove(d.fichiers); const { error }=await sb.from('documents').delete().eq('id',id); if(error){ toast('Suppression impossible, réessaie.'); await loadAll(); render(); } })(); };
+  s.querySelector('#dDel').onclick=del;
+  if(dup){ s.querySelector('#dDel2').onclick=del; s.querySelector('#dKeep').onclick=()=>{ s.close(); saveDoc(id,{doublon_de:null}); toast('Gardé'); }; }
   const rb=s.querySelector('#dRelire');
-  if(rb) rb.onclick=async()=>{ rb.disabled=true; rb.innerHTML='<span class="spin"></span> Lecture en cours…';
-    try{ await relire(d); sessionStorage.removeItem('noia_'+id); s.remove(); await loadAll(); render(); openDoc(id,true); }
-    catch(e){ console.error(e); sessionStorage.setItem('noia_'+id, String(e.message||e)); s.remove(); await loadAll(); render(); openDoc(id); toast('Toujours impossible. Envoie-moi une capture.'); } };
-  if(dup){
-    s.querySelector('#dDel2').onclick = del;
-    s.querySelector('#dKeep').onclick = async()=>{ await sb.from('documents').update({doublon_de:null}).eq('id',id); s.remove(); await loadAll(); render(); toast('OK, gardé'); };
-  }
+  if(rb) rb.onclick=()=>{ s.close(); sessionStorage.removeItem('noia_'+id); localPatch(id,{titre:READING,_busy:true}); saveDoc(id,{titre:READING},{silent:true}); iaQueue.push({id}); render(); paintQueue(); runQueue(); };
 }
 
 /* ---------- démarrage ---------- */
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-document.addEventListener('visibilitychange', async ()=>{ if(!document.hidden && user){ await loadAll(); render(); } });
+document.addEventListener('visibilitychange', async()=>{ if(!document.hidden&&user){ await loadAll(); render(); } });
+document.addEventListener('touchstart',()=>{},{passive:true});
 boot();
 </script>
 </body>
