@@ -289,7 +289,7 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);
 <body>
 
 <section id="login" class="login" hidden>
-  <img class="logo" src="plio-192.png" alt="">
+  <div class="logo hello" id="lLogo" style="width:auto;height:auto;margin-bottom:10px"></div>
   <h1>Plio</h1>
   <p>Scanne ton courrier. L'appli le lit, le range et te rappelle les échéances.</p>
   <input id="lEmail" type="email" placeholder="E-mail" autocomplete="username" inputmode="email">
@@ -1267,6 +1267,7 @@ function openDoc(id){
 }
 
 /* ---------- démarrage ---------- */
+{ const l=document.getElementById('lLogo'); if(l) l.innerHTML=mascot('happy',88); }
 setTimeout(()=>installGuide(false), 1200);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(r=>{ r.update(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update(); }); }).catch(()=>{});
