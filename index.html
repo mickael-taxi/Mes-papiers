@@ -365,7 +365,7 @@ const GROUPS = [
   {k:'plustard', t:'Plus tard', c:'var(--later)'},{k:'sansdate', t:'Sans date limite', c:'var(--none)'},{k:'attente', t:'Contestés & échéanciers', c:'var(--wait)'}
 ];
 const isOpen = d => !['regle','lecture'].includes(etat(d).k);
-const isDue = d => d.titre!==READING && (d.statut==='a_traiter' || d.statut==='echeancier');
+const isDue = d => d.titre!==READING && !d.doublon_de && (d.statut==='a_traiter' || d.statut==='echeancier');
 const rank = {lecture:-1, retard:0, semaine:1, mois:2, plustard:3, sansdate:4, attente:5, regle:6};
 const byUrgency = (a,b)=>{ const ea=etat(a).k, eb=etat(b).k; if(rank[ea]!==rank[eb]) return rank[ea]-rank[eb]; return (a.echeance||'9999').localeCompare(b.echeance||'9999') || (b.created_at||'').localeCompare(a.created_at||''); };
 const dosOf = id => dossiers.find(d=>d.id===id);
@@ -463,7 +463,7 @@ function docRow(d, showDos=true){
     ${swipe?`<div class="act aL">Payé ${SVG.check}</div><div class="act aR">${SVG.flag} Contesté</div>`:''}
     <button class="row" data-doc="${d.id}">
     <span class="dot" style="background:${e.c}"></span>
-    <span class="main"><div class="t">${esc(d.titre||'Courrier')}</div><div class="s">${d.doublon_de?'<span class="tag">Doublon ?</span>':''}${esc(sub)}</div></span>
+    <span class="main"><div class="t">${esc(d.titre||'Courrier')}</div><div class="s">${d.doublon_de?`<span class="tag">${isIncludedIn(d,docs.find(x=>x.id===d.doublon_de))?'Déjà inclus':'Doublon ?'}</span>`:''}${esc(sub)}</div></span>
     <span class="end"><div class="amt num">${d.montant!=null?euros(d.montant):''}</div><div class="when" style="color:${e.c}">${esc(e.t)}</div></span>
   </button></div>`;
 }
@@ -926,6 +926,9 @@ async function runQueue(){
     try{
       const pages = job.pages || await downloadPages(docs.find(d=>d.id===job.id));
       const patch = await readIA(pages, job.id);
+      const inclus = patch._inclus||[]; delete patch._inclus;
+      for(const oid of inclus){ localPatch(oid,{doublon_de:job.id}); sb.from('documents').update({doublon_de:job.id}).eq('id',oid).then(()=>{}); }
+      if(inclus.length) setTimeout(()=>toast(inclus.length>1?`${inclus.length} courriers déjà scannés sont compris dans celui-ci`:`Un courrier déjà scanné est compris dans celui-ci`, {action:'Voir', fn:()=>openDoc(inclus[0])}), 5200);
       localPatch(job.id, {...patch, _busy:false});
       await sb.from('documents').update(patch).eq('id',job.id);
       sessionStorage.removeItem('noia_'+job.id);
@@ -977,15 +980,26 @@ async function readIA(pages, id){
     date_document:validDate(ia.date_document), echeance:validDate(ia.echeance), resume:ia.resume||null, action:ia.action||null,
     statut:ia.rien_a_faire?'classe':'a_traiter' };
   if(patch.categorie==='Santé' && (dosOf(patch.dossier_id)||{}).type==='societe') patch.categorie='CPAM';
-  patch.empreinte=normRef(patch.reference)||null;
+  const refs=[...new Set([patch.reference, ...(Array.isArray(ia.references)?ia.references:[])].map(normRef).filter(r=>r.length>=6))];
+  patch.empreinte=refs.join(' ')||null;
   const dup=findDuplicate({...patch,id}); patch.doublon_de=dup?dup.id:null;
+  /* courriers déjà scannés qui sont compris dans celui-ci (ex. une amende reprise dans un ATD) */
+  patch._inclus = refs.length>1 ? docs.filter(o=>o.id!==id && o.titre!==READING && !o.doublon_de && isOpen(o) && (o.montant==null||patch.montant==null||Number(o.montant)<Number(patch.montant)) && refsOf(o).some(r=>refs.some(x=>sameRef(r,x)))).map(o=>o.id) : [];
   return patch;
 }
+const refsOf = d => String(d.empreinte||normRef(d.reference)||'').split(' ').filter(Boolean);
+const sameRef = (a,b) => a===b || (Math.min(a.length,b.length)>=8 && (a.includes(b)||b.includes(a)));
+/* le courrier « dup » contient-il celui-ci (regroupement) ? */
+const isIncludedIn = (d,dup) => dup && refsOf(dup).length>1 && (d.montant==null||dup.montant==null||Number(dup.montant)>Number(d.montant));
 function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:null; }
 function findDuplicate(d){
-  const ref=normRef(d.reference);
+  const ref=normRef(d.reference), mine=refsOf(d);
   return docs.find(o=>{ if(o.id===d.id||o.titre===READING) return false;
     if(ref&&ref.length>=5&&normRef(o.reference)===ref) return true;
+    /* ce courrier est déjà compris dans un regroupement (ATD, saisie…) */
+    const theirs=refsOf(o);
+    if(ref && theirs.length>1 && theirs.some(r=>sameRef(r,ref)) && (d.montant==null||o.montant==null||Number(o.montant)>Number(d.montant))) return true;
+    if(mine.length>1 && normRef(o.reference) && mine.some(r=>sameRef(r,normRef(o.reference)))) return false;
     if(d.organisme&&o.organisme&&d.montant!=null&&o.montant!=null&&d.date_document&&o.date_document) return o.organisme.toLowerCase()===d.organisme.toLowerCase()&&Number(o.montant)===Number(d.montant)&&o.date_document===d.date_document;
     return false; });
 }
@@ -1043,7 +1057,7 @@ function openDoc(id){
       <div><span class="pill" id="pill" style="background:color-mix(in srgb, ${e.c} 15%, var(--card));color:${e.c}"><span class="dot" style="background:${e.c}"></span>${esc(e.t)}${d.echeance&&isOpen(d)?` · ${fdate(d.echeance)}`:''}</span></div>
     </div>
     ${isDue(d)?`<button class="btn green" id="dPaid">${SVG.check} J'ai payé</button><div class="gap"></div>`:''}
-    ${dup?`<div class="card info err"><div class="k">Doublon probable</div>Ressemble à « ${esc(dup.titre)} »${dup.date_document?' du '+fdate(dup.date_document):''}.<div class="gap"></div><div class="row2"><button class="btn red" id="dDel2" style="padding:11px">Supprimer</button><button class="btn sec" id="dKeep" style="padding:11px">Garder</button></div></div>`:''}
+    ${dup?`<div class="card info err">${isIncludedIn(d,dup)?`<div class="k">Déjà compris dans un autre courrier</div>Ce montant fait déjà partie de « ${esc(dup.titre)} »${dup.montant!=null?' ('+euros(dup.montant)+')':''}. Tu peux supprimer ce courrier pour ne pas le compter deux fois.`:`<div class="k">Doublon probable</div>Ressemble à « ${esc(dup.titre)} »${dup.date_document?' du '+fdate(dup.date_document):''}.`}<div class="gap"></div><div class="row2"><button class="btn red" id="dDel2" style="padding:11px">Supprimer</button><button class="btn sec" id="dKeep" style="padding:11px">Garder</button></div></div>`:''}
     ${(noIA||!d.resume)?`<div class="card info err"><div class="k">${noIA?'Lecture automatique échouée':'Pas encore lu'}</div>Relance la lecture, ou remplis les infos à la main.${noIA?`<div style="font-size:12px;color:var(--sub);margin-top:6px">${esc(noIA)}</div>`:''}<div class="gap"></div><button class="btn" id="dRelire" style="padding:12px">Relire avec l'IA</button></div>`:''}
     ${d.resume?`<div class="card info"><div class="k">En bref</div>${esc(d.resume)}</div>`:''}
     ${d.action&&isOpen(d)?`<div class="card info act"><div class="k">À faire</div>${esc(d.action)}</div>`:''}
@@ -1064,6 +1078,7 @@ function openDoc(id){
     ${(d.fichiers||[]).length>1?`<div class="thumbs" id="th">${d.fichiers.slice(1).map(()=>'<a>…</a>').join('')}</div>`:''}
     <button class="btn" id="dSave" hidden>Enregistrer les modifications</button>
     <div class="gap"></div>
+    ${(noIA||!d.resume)?'':`<button class="btn sec" id="dRelire">Relire avec l'IA</button><div class="gap"></div>`}
     <button class="btn red" id="dDel">Supprimer ce courrier</button>`);
   fillPreview(s, d);
   /* statut : enregistré tout de suite */
@@ -1079,7 +1094,8 @@ function openDoc(id){
     const patch={ titre:s.querySelector('#fT').value.trim()||'Courrier', echeance:s.querySelector('#fE').value||null, montant:m===''?null:(isNaN(+m)?null:+m),
       dossier_id:s.querySelector('#fD').value||null, categorie:s.querySelector('#fC').value, organisme:s.querySelector('#fO').value.trim()||null,
       reference:s.querySelector('#fR').value.trim()||null, date_document:s.querySelector('#fDd').value||null, note:s.querySelector('#fN').value.trim()||null, updated_at:new Date().toISOString() };
-    patch.empreinte=normRef(patch.reference)||null;
+    const autres=refsOf(d).filter(r=>r!==normRef(d.reference));
+    patch.empreinte=[...new Set([normRef(patch.reference),...autres].filter(r=>r.length>=6))].join(' ')||null;
     sessionStorage.removeItem('noia_'+id); s.close(); saveDoc(id,patch); toast('Enregistré');
   };
   const del=()=>{ if(!confirm('Supprimer définitivement ce courrier et ses photos ?')) return;

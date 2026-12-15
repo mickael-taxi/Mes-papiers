@@ -15,7 +15,8 @@ const OUTIL = {
       organisme: S("Expéditeur, ex. « ANTAI », « URSSAF Île-de-France », « SIE Paris 12 »"),
       categorie: { type: "string", enum: CATS },
       dossier_id: S("id du dossier choisi, ou null si vraiment incertain"),
-      reference: S("N° d'avis, de dossier, de contrat ou de facture le plus utile"),
+      reference: S("N° principal du courrier : n° d'avis, de titre exécutoire, de dossier, de contrat ou de facture"),
+      references: { type: "array", items: { type: "string" }, description: "TOUS les numéros de dette cités dans le courrier, recopiés exactement : n° d'avis, de titre exécutoire, d'amende, de facture… Pour un courrier qui regroupe plusieurs dettes (ATD, saisie administrative, mise en demeure groupée, échéancier), liste le numéro de CHAQUE dette du tableau." },
       montant: { type: ["number", "null"], description: "Montant total à payer en euros. Pour une amende : le montant normal, pas le minoré ni le majoré." },
       date_document: S("Date du courrier, format AAAA-MM-JJ"),
       echeance: S("Date limite pour payer, répondre ou contester, format AAAA-MM-JJ. Si « sous 45 jours », calcule-la depuis la date du courrier. null si aucune."),
@@ -53,7 +54,9 @@ ${liste}
 Pour choisir le dossier :
 - Courrier adressé à une société (nom de société, SIRET, EURL, SAS…) → le dossier de cette société (compare les noms).
 - Santé (CPAM/Ameli, mutuelle, hôpital, médecin, labo) adressée à la personne → le dossier de type "sante".
-- Sinon, courrier adressé à la personne (amendes comprises) → le dossier de type "perso".` });
+- Sinon, courrier adressé à la personne (amendes comprises) → le dossier de type "perso".
+
+Si le courrier regroupe plusieurs dettes (ATD, saisie, avis à tiers détenteur…), le montant est le total réclamé et "references" doit contenir le numéro de chaque dette listée.` });
 
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
