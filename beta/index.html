@@ -641,6 +641,7 @@ function vSet(){
     <div class="card list">
       <button class="row" id="sDos"><span class="av" style="background:var(--soft)">${P('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}</span><span class="main"><div class="t">Mes dossiers</div><div class="s">Sociétés, perso, santé</div></span><span class="chev">${SVG.chev}</span></button>
       <button class="row" id="sMany"><span class="av" style="background:var(--soft)">${SVG.stack}</span><span class="main"><div class="t">Rattrapage</div><div class="s">Plusieurs courriers d'un coup</div></span><span class="chev">${SVG.chev}</span></button>
+      <button class="row" id="sShare"><span class="av" style="background:var(--soft)">${P('<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')}</span><span class="main"><div class="t">Partager Plio</div><div class="s">Envoyer le lien à ta famille</div></span><span class="chev">${SVG.chev}</span></button>
       <button class="row" id="sOnb"><span class="av" style="background:var(--soft)">${SVG.palette}</span><span class="main"><div class="t">Revoir le guide</div><div class="s">Scanner, couleurs, gestes</div></span><span class="chev">${SVG.chev}</span></button>
     </div>
     <h3>Les couleurs</h3>
@@ -649,8 +650,17 @@ function vSet(){
     </div>
     <div class="gap"></div><div class="gap"></div>
     <button class="btn sec" id="sOut">Se déconnecter</button>`;
-  $('#sDos').onclick=openDossiers; $('#sMany').onclick=openMany; $('#sOnb').onclick=onboarding;
+  $('#sDos').onclick=openDossiers; $('#sMany').onclick=openMany; $('#sOnb').onclick=onboarding; $('#sShare').onclick=shareApp;
   $('#sOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+}
+
+/* ---------- partager l'appli ---------- */
+async function shareApp(){
+  const url = location.href.split('#')[0].split('?')[0].replace(/beta\/.*$/,'').replace(/index\.html$/,'');
+  const text = "Je t'invite sur Plio : tu scannes ton courrier, l'appli le lit, le range et te rappelle les dates limites.\n\n1. Ouvre ce lien dans Safari\n2. Touche Partager, puis « Sur l'écran d'accueil »\n3. Crée ton compte (tes papiers restent privés, personne d'autre ne les voit)\n\n";
+  if(navigator.share){ try{ await navigator.share({ title:'Plio', text, url }); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(text+url); toast('Lien copié : colle-le dans un message.'); }
+  catch(e){ sheet('Partager Plio', `<p style="margin:0 0 10px">Copie ce lien et envoie-le par message :</p><div class="card" style="padding:14px 16px;word-break:break-all;user-select:all;-webkit-user-select:all">${esc(url)}</div>`); }
 }
 
 /* ---------- guide ---------- */
