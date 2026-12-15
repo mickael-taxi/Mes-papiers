@@ -787,16 +787,17 @@ function installGuide(force){
   const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
   const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
   const steps = isIOS ? [
-      `Touche le bouton <b>Partager</b> <span class="ic">${SH}</span> de Safari, en bas de l'écran (ou en haut à droite sur iPad)`,
+      `Touche les <b>3 petits points</b> <span class="ic" style="width:34px;font-weight:900;letter-spacing:1px">•••</span> en bas à droite de Safari`,
+      `Touche <b>Partager</b> <span class="ic">${SH}</span>`,
       `Fais défiler et touche <b>Sur l'écran d'accueil</b> <span class="ic">${PLUS}</span>`,
-      `Touche <b>Ajouter</b> en haut à droite. C'est fini : ouvre Plio depuis son icône 🎉` ]
+      `Touche <b>Ajouter</b>. C'est fini : ouvre Plio depuis son icône 🎉` ]
     : [ `Touche le menu <span class="ic">${DOTS}</span> de Chrome, en haut à droite`,
       `Touche <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>`,
       `Confirme. C'est fini : ouvre Plio depuis son icône 🎉` ];
   const o=document.createElement('div'); o.className='inst';
   o.innerHTML=`<div class="box">${mascot('happy',64)}
     <h2>Installe Plio sur ton téléphone</h2>
-    <p>Comme une vraie appli : une icône sur ton écran d'accueil, en 3 gestes.${isIOS?' Ouvre bien ce lien dans <b>Safari</b>.':''}</p>
+    <p>Comme une vraie appli : une icône sur ton écran d'accueil, en quelques gestes.${isIOS?' Ouvre bien ce lien dans <b>Safari</b>.':''}</p>
     ${installEvt?`<button class="btn" id="iNow">Installer Plio</button><div class="gap"></div>`:steps.map((t,i)=>`<div class="card st"><span class="n">${i+1}</span><span>${t}</span></div>`).join('')}
     <div class="gap"></div><button class="btn sec" id="iLater">Plus tard</button></div>`;
   document.body.appendChild(o);
