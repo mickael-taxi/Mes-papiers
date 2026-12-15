@@ -981,25 +981,28 @@ async function readIA(pages, id){
     date_document:validDate(ia.date_document), echeance:validDate(ia.echeance), resume:ia.resume||null, action:ia.action||null,
     statut:ia.rien_a_faire?'classe':'a_traiter' };
   if(patch.categorie==='Santé' && (dosOf(patch.dossier_id)||{}).type==='societe') patch.categorie='CPAM';
-  const refs=[...new Set([patch.reference, ...(Array.isArray(ia.references)?ia.references:[])].map(normRef).filter(r=>r.length>=6))];
+  const raw=[patch.reference, ...(Array.isArray(ia.references)?ia.references:[])];
+  const refs=[...new Set([...raw.map(normRef), ...raw.flatMap(digitRefs)].filter(r=>r.length>=6))];
   patch.empreinte=refs.join(' ')||null;
   const dup=findDuplicate({...patch,id}); patch.doublon_de=dup?dup.id:null;
   /* courriers déjà scannés qui sont compris dans celui-ci (ex. une amende reprise dans un ATD) */
   patch._inclus = refs.length>1 ? docs.filter(o=>o.id!==id && o.titre!==READING && !o.doublon_de && isOpen(o) && (o.montant==null||patch.montant==null||Number(o.montant)<Number(patch.montant)) && refsOf(o).some(r=>refs.some(x=>sameRef(r,x)))).map(o=>o.id) : [];
   return patch;
 }
-const refsOf = d => String(d.empreinte||normRef(d.reference)||'').split(' ').filter(Boolean);
+/* numéros de dette : on extrait chaque suite de chiffres (≥ 10), même écrite avec des espaces ou des tirets */
+const digitRefs = t => (String(t||'').match(/\d[\d .\-]{8,}\d/g)||[]).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=10);
+const refsOf = d => [...new Set([...String(d.empreinte||normRef(d.reference)||'').split(' ').filter(Boolean), ...digitRefs(d.reference)])];
 const sameRef = (a,b) => a===b || (Math.min(a.length,b.length)>=8 && (a.includes(b)||b.includes(a)));
 /* le courrier « dup » contient-il celui-ci (regroupement) ? */
 const isIncludedIn = (d,dup) => dup && refsOf(dup).length>1 && (d.montant==null||dup.montant==null||Number(dup.montant)>Number(d.montant));
 function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:null; }
 function findDuplicate(d){
-  const ref=normRef(d.reference), mine=refsOf(d);
+  const ref=normRef(d.reference), mine=refsOf(d), mineDigits=digitRefs(d.reference);
   return docs.find(o=>{ if(o.id===d.id||o.titre===READING) return false;
     if(ref&&ref.length>=5&&normRef(o.reference)===ref) return true;
     /* ce courrier est déjà compris dans un regroupement (ATD, saisie…) */
     const theirs=refsOf(o);
-    if(ref && theirs.length>1 && theirs.some(r=>sameRef(r,ref)) && (d.montant==null||o.montant==null||Number(o.montant)>Number(d.montant))) return true;
+    if(ref && theirs.length>1 && theirs.some(r=>sameRef(r,ref)||mineDigits.some(x=>sameRef(r,x))) && (d.montant==null||o.montant==null||Number(o.montant)>Number(d.montant))) return true;
     if(mine.length>1 && normRef(o.reference) && mine.some(r=>sameRef(r,normRef(o.reference)))) return false;
     if(d.organisme&&o.organisme&&d.montant!=null&&o.montant!=null&&d.date_document&&o.date_document) return o.organisme.toLowerCase()===d.organisme.toLowerCase()&&Number(o.montant)===Number(d.montant)&&o.date_document===d.date_document;
     return false; });
