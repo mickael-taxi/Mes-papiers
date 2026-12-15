@@ -494,8 +494,32 @@ function vHome(){
   const urgent=docs.filter(d=>isOpen(d)||etat(d).k==='lecture').sort(byUrgency).slice(0,5);
   const ver=toVerify.list();
   const dateTxt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const mode=LS.get('mp_home','urgent');
+  const urg=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).sort(byUrgency);
+  const switcher=`<div class="seg" style="margin:0 0 14px"><button data-m="urgent" class="${mode==='urgent'?'on':''}">Urgent${urg.length?' · '+urg.length:''}</button><button data-m="all" class="${mode==='all'?'on':''}">Tout</button></div>`;
+  const inbox = ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:'';
+  if(mode==='urgent'){
+    const uDue=urg.filter(isDue), uLate=sum(uDue.filter(d=>etat(d).k==='retard'));
+    const next=docs.filter(d=>isOpen(d)&&d.echeance&&daysUntil(d.echeance)>7).sort((x,y)=>x.echeance.localeCompare(y.echeance))[0];
+    $('#view').innerHTML = `
+      <h1>Mes papiers</h1><div class="date">${dateTxt}</div>
+      ${switcher}${inbox}
+      <div class="card hero">
+        <div class="lbl">À régler sous 7 jours</div>
+        <div class="big num" style="${urg.length?'':'color:var(--done)'}">${urg.length?euros(sum(uDue)):'Rien d\'urgent'}</div>
+        ${urg.length?(uLate>0?`<div class="late">dont ${euros(uLate)} déjà en retard</div>`:`<div class="ok">Rien en retard</div>`)
+          :`<div style="color:var(--sub);font-size:14.5px">${next?`Prochaine échéance : ${esc(next.titre)}, ${etat(next).t.toLowerCase()}`:'Tout est à jour 🎉'}</div>`}
+      </div>
+      ${urg.length?`<h3>${urg.length} courrier${urg.length>1?'s urgents':' urgent'}</h3><div class="card list">${urg.map(d=>docRow(d)).join('')}</div>`:''}
+      ${urg.length&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}`;
+    $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ LS.set('mp_home',b.dataset.m); render('f'); });
+    const bv=$('#bVer'); if(bv) bv.onclick=()=>openVerify(ver[0]);
+    bindRows($('#view'));
+    return;
+  }
   $('#view').innerHTML = `
     <h1>Mes papiers</h1><div class="date">${dateTxt}</div>
+    ${switcher}
     ${ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:''}
     <div class="card hero">
       <div class="lbl">Reste à payer</div>
@@ -513,6 +537,7 @@ function vHome(){
     <div class="card list">${urgent.length?urgent.map(d=>docRow(d)).join('')+(openN>5?`<button class="more" id="mAll">Tout voir (${openN})</button>`:''):`<div class="empty">Rien à traiter 🎉</div>`}</div>
     ${urgent.some(isOpen)&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}
   `;
+  $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ LS.set('mp_home',b.dataset.m); render('f'); });
   $('#view').querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>{ dueFilter=b.dataset.due; go({tab:'due'},'f'); });
   const m=$('#mAll'); if(m) m.onclick=()=>{ dueFilter='all'; go({tab:'due'},'f'); };
   const bv=$('#bVer'); if(bv) bv.onclick=()=>openVerify(ver[0]);
