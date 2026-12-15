@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes papiers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mes papiers</title>
+<style>
+:root{
+  --bg:#f3f4f7; --card:#fff; --ink:#14213d; --muted:#6b7280; --line:#e5e7eb;
+  --navy:#14213d; --accent:#2f6fed;
+  --late:#9b1c1c; --red:#e02424; --orange:#f59e0b; --later:#0e9f6e; --grey:#9ca3af; --blue:#3f83f8; --green:#057a55;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1;letter-spacing:.2px}
+header button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
+main{padding:14px 14px 130px;max-width:720px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{border:0;border-radius:14px;padding:10px 8px;color:#fff;text-align:left;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tile b{font-size:26px;line-height:1}
+.tile span{font-size:12.5px;font-weight:600;opacity:.95}
+.tile.on{outline:3px solid var(--ink);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14.5px;white-space:nowrap}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:#fff;margin-bottom:12px}
+.list{display:flex;flex-direction:column;gap:9px}
+.doc{display:flex;background:var(--card);border-radius:14px;overflow:hidden;border:0;text-align:left;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.06);width:100%}
+.doc .bar{width:7px;flex:none}
+.doc .body{flex:1;padding:11px 12px;min-width:0}
+.doc .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc .s{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc .r{padding:11px 12px 11px 0;text-align:right;flex:none;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.doc .m{font-weight:700}
+.pill{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:#fde8e8;color:var(--late);margin-left:6px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:6;border:0;background:var(--accent);color:#fff;font-weight:700;font-size:18px;border-radius:999px;padding:16px 28px;box-shadow:0 6px 18px rgba(47,111,237,.45);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 22px)}
+.sheet h2{margin:0 0 12px;font-size:20px;display:flex;align-items:center;gap:8px}
+.sheet h2 .x{margin-left:auto;border:0;background:var(--bg);border-radius:999px;width:36px;height:36px;font-size:18px}
+.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:650;font-size:16px;width:100%;background:var(--accent);color:#fff}
+.btn.sec{background:var(--bg);color:var(--ink)}
+.btn.danger{background:#fde8e8;color:var(--late)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+label.f{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:10px 0 4px}
+.in{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:16px}
+textarea.in{min-height:70px;resize:vertical}
+.pages{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.pages .pg{flex:none;width:92px;height:122px;border-radius:10px;background:#eef0f4 center/cover no-repeat;border:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);text-align:center;padding:4px}
+.pages .pg button{position:absolute;top:-6px;right:-6px;border:0;background:var(--late);color:#fff;border-radius:999px;width:24px;height:24px;font-size:13px}
+.addpg{flex:none;width:92px;height:122px;border-radius:10px;border:2px dashed #c3c8d4;background:#fff;color:var(--accent);font-weight:700;font-size:14px}
+.status{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.status button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;font-weight:650;font-size:14.5px}
+.status button.on{color:#fff}
+.box{border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
+.box.ia{background:#eef4ff}
+.box.warn{background:#fff4e5}
+.box.dup{background:#fde8e8}
+.box b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;color:var(--muted)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
+.thumbs a{flex:none;width:84px;height:112px;border-radius:10px;background:#eef0f4 center/cover no-repeat;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-decoration:none}
+.login{max-width:420px;margin:12vh auto 0;padding:0 20px}
+.login h1{font-size:30px;margin:0 0 4px}
+.login p{color:var(--muted);margin:0 0 22px}
+.msg{color:var(--late);font-size:14px;min-height:20px;margin:8px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;z-index:40;font-size:15px;max-width:90vw;text-align:center}
+.progress{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14.5px}
+.progress .track{height:8px;background:var(--bg);border-radius:99px;margin-top:8px;overflow:hidden}
+.progress .track i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.dosrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dosrow input{flex:1}
+.dosrow select{width:110px}
+.dosrow button{border:0;background:var(--bg);border-radius:10px;padding:10px 12px}
+.menu a,.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 4px;border-bottom:1px solid var(--line);font-size:16.5px;color:var(--ink);text-decoration:none}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- Connexion -->
+<section id="login" class="login hidden">
+  <h1>📂 Mes papiers</h1>
+  <p>Tes courriers, rangés et suivis. Tu scannes, l'appli s'occupe du reste.</p>
+  <label class="f">E-mail</label>
+  <input id="lEmail" class="in" type="email" autocomplete="username" inputmode="email">
+  <label class="f">Mot de passe</label>
+  <input id="lPass" class="in" type="password" autocomplete="current-password">
+  <div id="lMsg" class="msg"></div>
+  <button id="lIn" class="btn">Se connecter</button>
+  <div style="height:10px"></div>
+  <button id="lUp" class="btn sec">Créer mon compte</button>
+</section>
+
+<!-- Appli -->
+<section id="app" class="hidden">
+  <header>
+    <h1>📂 Mes papiers</h1>
+    <button id="bMenu">Menu</button>
+  </header>
+  <main>
+    <div id="batch" class="progress hidden"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="chips" id="chips"></div>
+    <input id="q" class="search" type="search" placeholder="Rechercher (organisme, référence, montant…)">
+    <div class="list" id="list"></div>
+  </main>
+  <button class="fab" id="bScan">📷 Scanner un courrier</button>
+</section>
+
+<input id="fileOne" type="file" accept="image/*,application/pdf" multiple class="hidden">
+<input id="fileMany" type="file" accept="image/*,application/pdf" multiple class="hidden">
+
+<div id="sheetHost"></div>
+
+<script src="supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const CONFIG = window.CONFIG;
+const sb = supabase.createClient(CONFIG.url, CONFIG.key);
+let user = null, dossiers = [], docs = [], filterTile = 'actifs', filterDos = 'all';
+
+const CATS = ['Amende','URSSAF','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
+const STATUTS = {
+  a_traiter:{t:'À traiter', c:'#6b7280'},
+  paye:{t:'Payé', c:'#057a55'},
+  conteste:{t:'Contesté', c:'#3f83f8'},
+  echeancier:{t:'Échéancier', c:'#3f83f8'},
+  classe:{t:'Rien à faire', c:'#057a55'}
+};
+const DEFAULT_DOS = [
+  {nom:'Perso', type:'perso', ordre:1},
+  {nom:'Santé', type:'sante', ordre:2},
+  {nom:'Taxi', type:'societe', ordre:3},
+  {nom:'EBM Environnement', type:'societe', ordre:4},
+  {nom:'M26 Holding', type:'societe', ordre:5}
+];
+
+/* ---------- outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t, ms=2600){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(), ms); }
+function todayISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function daysUntil(iso){ if(!iso) return null; const [y,m,d]=iso.split('-').map(Number); const a=new Date(y,m-1,d); const n=new Date(); const b=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.round((a-b)/86400000); }
+function fdate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+function euros(n){ if(n===null||n===undefined||n==='') return ''; return Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}); }
+function normRef(r){ return String(r||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+
+/* Couleur d'un courrier */
+function etat(doc){
+  if(doc.statut==='paye'||doc.statut==='classe') return {k:'regle', c:'var(--green)', t: STATUTS[doc.statut].t};
+  if(doc.statut==='conteste'||doc.statut==='echeancier') return {k:'attente', c:'var(--blue)', t: STATUTS[doc.statut].t};
+  const n = daysUntil(doc.echeance);
+  if(n===null) return {k:'sansdate', c:'var(--grey)', t:'Sans date'};
+  if(n<0) return {k:'retard', c:'var(--late)', t:`En retard ${-n} j`};
+  if(n===0) return {k:'semaine', c:'var(--red)', t:"Aujourd'hui"};
+  if(n<=7) return {k:'semaine', c:'var(--red)', t:`Dans ${n} j`};
+  if(n<=30) return {k:'mois', c:'var(--orange)', t:`Dans ${n} j`};
+  return {k:'plustard', c:'var(--later)', t:`Le ${fdate(doc.echeance)}`};
+}
+const TILES = [
+  {k:'retard', t:'En retard', c:'var(--late)'},
+  {k:'semaine', t:'Sous 7 jours', c:'var(--red)'},
+  {k:'mois', t:'Sous 30 jours', c:'var(--orange)'},
+  {k:'sansdate', t:'À trier / sans date', c:'#6b7280'},
+  {k:'attente', t:'Contestés / échéanciers', c:'var(--blue)'},
+  {k:'regle', t:'Réglés', c:'var(--green)'}
+];
+
+/* ---------- connexion ---------- */
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session){ user = session.user; await startApp(); }
+  else { $('#login').classList.remove('hidden'); }
+}
+$('#lIn').onclick = async ()=>{
+  $('#lMsg').textContent='';
+  const { data, error } = await sb.auth.signInWithPassword({ email:$('#lEmail').value.trim(), password:$('#lPass').value });
+  if(error){ $('#lMsg').textContent = 'E-mail ou mot de passe incorrect.'; return; }
+  user = data.user; $('#login').classList.add('hidden'); await startApp();
+};
+$('#lUp').onclick = async ()=>{
+  $('#lMsg').textContent='';
+  const email=$('#lEmail').value.trim(), password=$('#lPass').value;
+  if(!email||password.length<6){ $('#lMsg').textContent='Mets ton e-mail et un mot de passe de 6 caractères minimum.'; return; }
+  const { data, error } = await sb.auth.signUp({ email, password });
+  if(error){ $('#lMsg').textContent = error.message.includes('registered') ? 'Ce compte existe déjà : touche « Se connecter ».' : 'Erreur : '+error.message; return; }
+  if(!data.session){ $('#lMsg').textContent='Compte créé. Touche « Se connecter ».'; return; }
+  user = data.user; $('#login').classList.add('hidden'); await startApp();
+};
+
+async function startApp(){
+  $('#app').classList.remove('hidden');
+  await loadAll();
+  if(!dossiers.length){
+    await sb.from('dossiers').insert(DEFAULT_DOS);
+    await loadAll();
+  }
+  render();
+}
+async function loadAll(){
+  const [d1, d2] = await Promise.all([
+    sb.from('dossiers').select('*').order('ordre').order('created_at'),
+    sb.from('documents').select('*').order('created_at',{ascending:false})
+  ]);
+  if(d1.error||d2.error){ toast('Connexion à la base impossible. Vérifie ta connexion.'); }
+  dossiers = d1.data||[]; docs = d2.data||[];
+  try{ const urgent = docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length; if(navigator.setAppBadge){ urgent? navigator.setAppBadge(urgent) : navigator.clearAppBadge(); } }catch(e){}
+}
+const dosName = id => (dossiers.find(d=>d.id===id)||{}).nom || 'Non classé';
+
+/* ---------- écran principal ---------- */
+function render(){
+  const counts = {}; TILES.forEach(t=>counts[t.k]=0);
+  docs.forEach(d=>{ const e=etat(d).k; if(e==='plustard') return; counts[e]=(counts[e]||0)+1; });
+  $('#tiles').innerHTML = TILES.map(t=>`<button class="tile ${filterTile===t.k?'on':''}" data-k="${t.k}" style="background:${t.c}"><b>${counts[t.k]||0}</b><span>${t.t}</span></button>`).join('');
+  $('#tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{ filterTile = filterTile===b.dataset.k ? 'actifs' : b.dataset.k; render(); });
+
+  const nb = id => docs.filter(d=>d.dossier_id===id && !['regle'].includes(etat(d).k)).length;
+  $('#chips').innerHTML = `<button class="chip ${filterDos==='all'?'on':''}" data-id="all">Tous</button>` +
+    dossiers.map(d=>`<button class="chip ${filterDos===d.id?'on':''}" data-id="${d.id}">${esc(d.nom)}${nb(d.id)?' · '+nb(d.id):''}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ filterDos=b.dataset.id; render(); });
+
+  const q = $('#q').value.trim().toLowerCase();
+  let list = docs.filter(d=>{
+    const e = etat(d).k;
+    if(filterTile==='actifs'){ if(e==='regle') return false; }
+    else if(filterTile==='plustard'){ if(e!=='plustard') return false; }
+    else if(e!==filterTile) return false;
+    if(filterDos!=='all' && d.dossier_id!==filterDos) return false;
+    if(q){ const hay=[d.titre,d.organisme,d.reference,d.categorie,d.resume,d.note,dosName(d.dossier_id),d.montant].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  });
+  const rank = {retard:0, semaine:1, mois:2, plustard:3, sansdate:4, attente:5, regle:6};
+  list.sort((a,b)=>{ const ea=etat(a).k, eb=etat(b).k; if(rank[ea]!==rank[eb]) return rank[ea]-rank[eb]; return (a.echeance||'9999').localeCompare(b.echeance||'9999'); });
+
+  if(!docs.length){
+    $('#list').innerHTML = `<div class="empty">Aucun courrier pour l'instant.<br><br>Touche <b>📷 Scanner un courrier</b> en bas pour commencer.</div>`;
+  } else if(!list.length){
+    $('#list').innerHTML = `<div class="empty">Rien ici 👍</div>`;
+  } else {
+    $('#list').innerHTML = list.map(d=>{
+      const e = etat(d);
+      return `<button class="doc" data-id="${d.id}"><span class="bar" style="background:${e.c}"></span>
+        <span class="body"><div class="t">${esc(d.titre||'Courrier')}</div>
+        <div class="s">${d.doublon_de?'<span class="badge" style="margin:0 6px 0 0">Doublon ?</span>':''}${esc(d.organisme||'')}${d.organisme?' · ':''}${esc(dosName(d.dossier_id))}</div></span>
+        <span class="r"><span class="m">${euros(d.montant)}</span><span class="pill" style="background:${e.c}">${esc(e.t)}</span></span></button>`;
+    }).join('');
+    $('#list').querySelectorAll('.doc').forEach(b=>b.onclick=()=>openDoc(b.dataset.id));
+  }
+}
+$('#q').oninput = render;
+
+/* ---------- feuilles (fenêtres du bas) ---------- */
+function sheet(html){
+  const bg=document.createElement('div'); bg.className='sheet-bg';
+  bg.innerHTML=`<div class="sheet">${html}</div>`;
+  bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
+  $('#sheetHost').appendChild(bg);
+  bg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>bg.remove());
+  return bg;
+}
+
+/* ---------- menu ---------- */
+$('#bMenu').onclick = ()=>{
+  const s = sheet(`<h2>Menu <button class="x" data-close>✕</button></h2>
+   <div class="menu">
+    <button id="mAll">📋 Voir aussi les courriers réglés et « plus tard »</button>
+    <button id="mDos">🗂️ Mes dossiers (sociétés, perso, santé)</button>
+    <button id="mMany">📚 Rattrapage : plusieurs courriers d'un coup</button>
+    <button id="mLeg">🎨 Que veulent dire les couleurs ?</button>
+    <button id="mOut">🚪 Se déconnecter</button>
+   </div>`);
+  s.querySelector('#mAll').onclick=()=>{ s.remove(); filterTile = filterTile==='plustard'?'actifs':'plustard'; render(); toast(filterTile==='plustard'?'Affichage des échéances lointaines':'Retour aux courriers à suivre'); };
+  s.querySelector('#mDos').onclick=()=>{ s.remove(); openDossiers(); };
+  s.querySelector('#mMany').onclick=()=>{ s.remove(); openMany(); };
+  s.querySelector('#mLeg').onclick=()=>{ s.remove(); sheet(`<h2>Les couleurs <button class="x" data-close>✕</button></h2>
+    <div class="legend">
+     <div><i style="background:var(--late)"></i>En retard</div><div><i style="background:var(--red)"></i>À faire sous 7 jours</div>
+     <div><i style="background:var(--orange)"></i>Sous 30 jours</div><div><i style="background:var(--later)"></i>Plus tard</div>
+     <div><i style="background:var(--grey)"></i>Pas de date limite</div><div><i style="background:var(--blue)"></i>Contesté / échéancier</div>
+     <div><i style="background:var(--green)"></i>Payé ou rien à faire</div></div>
+    <p style="color:var(--muted);font-size:14px">Touche une case de couleur en haut de l'écran pour ne voir que ces courriers. Touche-la encore pour tout revoir.</p>`); };
+  s.querySelector('#mOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+};
+
+/* ---------- dossiers ---------- */
+function openDossiers(){
+  const typeOpt = t => ['perso','societe','sante'].map(v=>`<option value="${v}" ${t===v?'selected':''}>${({perso:'Perso',societe:'Société',sante:'Santé'})[v]}</option>`).join('');
+  const s = sheet(`<h2>Mes dossiers <button class="x" data-close>✕</button></h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:0">Mets le nom exact de tes sociétés : l'appli s'en sert pour ranger chaque courrier.</p>
+    <div id="dl">${dossiers.map(d=>`<div class="dosrow" data-id="${d.id}"><input class="in" value="${esc(d.nom)}"><select class="in">${typeOpt(d.type)}</select><button data-del>🗑️</button></div>`).join('')}</div>
+    <div style="height:10px"></div>
+    <button class="btn sec" id="dAdd">+ Ajouter un dossier</button>
+    <div style="height:10px"></div>
+    <button class="btn" id="dSave">Enregistrer</button>`);
+  s.querySelector('#dAdd').onclick=()=>{ const r=document.createElement('div'); r.className='dosrow'; r.innerHTML=`<input class="in" placeholder="Nom (ex. Feeling)"><select class="in">${typeOpt('societe')}</select><button data-del>🗑️</button>`; s.querySelector('#dl').appendChild(r); bindDel(); r.querySelector('input').focus(); };
+  function bindDel(){ s.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const row=b.closest('.dosrow'); const id=row.dataset.id; if(id && docs.some(d=>d.dossier_id===id)){ toast('Ce dossier contient des courriers : déplace-les avant de le supprimer.'); return; } row.dataset.deleted='1'; row.classList.add('hidden'); }); }
+  bindDel();
+  s.querySelector('#dSave').onclick=async()=>{
+    const rows=[...s.querySelectorAll('.dosrow')]; let i=1;
+    for(const r of rows){
+      const id=r.dataset.id, nom=r.querySelector('input').value.trim(), type=r.querySelector('select').value;
+      if(r.dataset.deleted){ if(id) await sb.from('dossiers').delete().eq('id',id); continue; }
+      if(!nom) continue;
+      if(id) await sb.from('dossiers').update({nom,type,ordre:i}).eq('id',id);
+      else await sb.from('dossiers').insert({nom,type,ordre:i});
+      i++;
+    }
+    s.remove(); await loadAll(); render(); toast('Dossiers enregistrés');
+  };
+}
+
+/* ---------- images ---------- */
+async function compress(file){
+  if(file.type==='application/pdf') return { blob:file, ext:'pdf', mime:'application/pdf' };
+  let img;
+  try{ img = await createImageBitmap(file, { imageOrientation:'from-image' }); }
+  catch(e){ img = await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=URL.createObjectURL(file); }); }
+  const max=1600, w=img.width, h=img.height, k=Math.min(1, max/Math.max(w,h));
+  const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob = await new Promise(r=>c.toBlob(r,'image/jpeg',0.78));
+  return { blob, ext:'jpg', mime:'image/jpeg' };
+}
+const toB64 = blob => new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+
+/* ---------- scanner un courrier ---------- */
+let pending = [];
+$('#bScan').onclick = ()=>{ pending=[]; openScan(); };
+function openScan(){
+  const s = sheet(`<h2>Nouveau courrier <button class="x" data-close>✕</button></h2>
+    <p style="color:var(--muted);font-size:14.5px;margin-top:0">Prends en photo <b>toutes les pages</b> de ce courrier (recto et verso), puis touche « Lire et ranger ».</p>
+    <div class="pages" id="pgs"></div>
+    <button class="btn" id="sGo" disabled>Lire et ranger</button>
+    <p style="color:var(--muted);font-size:13px">Astuce iPhone : « Choisir un fichier » → « Scanner des documents » donne des scans bien nets.</p>`);
+  const draw=()=>{
+    s.querySelector('#pgs').innerHTML = pending.map((p,i)=> p.mime==='application/pdf'
+      ? `<div class="pg">PDF<br>${esc(p.name)}<button data-rm="${i}">✕</button></div>`
+      : `<div class="pg" style="background-image:url(${p.url})"><button data-rm="${i}">✕</button></div>`).join('') +
+      `<button class="addpg" id="pAdd">${pending.length?'+ Page':'📷<br>Photo'}</button>`;
+    s.querySelector('#pAdd').onclick=()=>$('#fileOne').click();
+    s.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ pending.splice(+b.dataset.rm,1); draw(); });
+    s.querySelector('#sGo').disabled = !pending.length;
+  };
+  $('#fileOne').onchange = async e=>{
+    for(const f of e.target.files){ const c=await compress(f); pending.push({...c, name:f.name, url:URL.createObjectURL(c.blob)}); }
+    e.target.value=''; draw();
+  };
+  s.querySelector('#sGo').onclick = async ()=>{
+    const b=s.querySelector('#sGo'); b.disabled=true; b.innerHTML='<span class="spin"></span> Lecture en cours…';
+    try{ const id = await processCourrier(pending); s.remove(); await loadAll(); render(); openDoc(id, true); }
+    catch(err){ console.error(err); b.disabled=false; b.textContent='Réessayer'; toast("Envoi impossible. Vérifie ta connexion et réessaie."); }
+  };
+  draw();
+  setTimeout(()=>$('#fileOne').click(), 50);
+}
+
+/* Envoie les pages, lit le courrier avec l'IA, range et repère les doublons */
+async function processCourrier(pages){
+  const { data:row, error } = await sb.from('documents').insert({ titre:'Lecture en cours…', statut:'a_traiter' }).select().single();
+  if(error) throw error;
+  const paths=[];
+  for(let i=0;i<pages.length;i++){
+    const p=pages[i], path=`${user.id}/${row.id}/${i+1}.${p.ext}`;
+    const up = await sb.storage.from('scans').upload(path, p.blob, { contentType:p.mime, upsert:true });
+    if(up.error) throw up.error;
+    paths.push(path);
+  }
+  let patch = { fichiers:paths, titre:'Courrier à compléter' };
+  try{
+    const payload = { today: todayISO(), dossiers: dossiers.map(d=>({id:d.id, nom:d.nom, type:d.type})), pages: [] };
+    for(const p of pages) payload.pages.push({ type: p.mime==='application/pdf'?'pdf':'image', data: await toB64(p.blob) });
+    const { data:ia, error:e2 } = await sb.functions.invoke('lire-courrier', { body: payload });
+    if(e2 || !ia || ia.error) throw (e2 || new Error(ia && ia.error));
+    patch = { ...patch,
+      titre: ia.titre || 'Courrier', organisme: ia.organisme || null, categorie: CATS.includes(ia.categorie)? ia.categorie : 'Courrier divers',
+      dossier_id: dossiers.some(d=>d.id===ia.dossier_id) ? ia.dossier_id : null,
+      reference: ia.reference || null, montant: (typeof ia.montant==='number') ? ia.montant : null,
+      date_document: validDate(ia.date_document), echeance: validDate(ia.echeance),
+      resume: ia.resume || null, action: ia.action || null,
+      statut: (ia.rien_a_faire ? 'classe' : 'a_traiter')
+    };
+    patch.empreinte = normRef(patch.reference) || null;
+    const dup = findDuplicate({ ...patch, id: row.id });
+    if(dup) patch.doublon_de = dup.id;
+  }catch(e){ console.warn('IA indisponible', e); patch.resume = null; patch._noIA = true; }
+  const noIA = patch._noIA; delete patch._noIA;
+  await sb.from('documents').update(patch).eq('id', row.id);
+  if(noIA) sessionStorage.setItem('noia_'+row.id,'1');
+  return row.id;
+}
+function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'') ? s : null; }
+function findDuplicate(d){
+  const ref = normRef(d.reference);
+  return docs.find(o=>{
+    if(o.id===d.id) return false;
+    if(ref && ref.length>=5 && normRef(o.reference)===ref) return true;
+    if(d.organisme && o.organisme && d.montant!=null && o.montant!=null && d.date_document && o.date_document)
+      return o.organisme.toLowerCase()===d.organisme.toLowerCase() && Number(o.montant)===Number(d.montant) && o.date_document===d.date_document;
+    return false;
+  });
+}
+
+/* ---------- rattrapage : plusieurs courriers ---------- */
+function openMany(){
+  const s = sheet(`<h2>Rattrapage <button class="x" data-close>✕</button></h2>
+   <p style="font-size:15px;margin-top:0">Pour vider la pile : choisis plusieurs photos d'un coup. <b>Chaque photo = un courrier.</b></p>
+   <p style="color:var(--muted);font-size:14px">Pour un courrier de plusieurs pages, prends seulement la 1ʳᵉ page (celle avec le montant et la date), ou utilise le bouton normal « Scanner un courrier ».</p>
+   <button class="btn" id="mGo">Choisir les photos</button>`);
+  s.querySelector('#mGo').onclick=()=>{ s.remove(); $('#fileMany').click(); };
+}
+$('#fileMany').onchange = async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
+  const box=$('#batch'); box.classList.remove('hidden');
+  let ok=0, ko=0;
+  for(let i=0;i<files.length;i++){
+    box.innerHTML=`📚 Lecture du courrier ${i+1} sur ${files.length}… Garde l'appli ouverte.<div class="track"><i style="width:${Math.round(i/files.length*100)}%"></i></div>`;
+    try{ const c=await compress(files[i]); await processCourrier([c]); ok++; await loadAll(); render(); }
+    catch(err){ console.error(err); ko++; }
+  }
+  box.classList.add('hidden');
+  toast(`${ok} courrier(s) rangé(s)${ko?` · ${ko} en erreur`:''}`, 4000);
+  await loadAll(); render();
+};
+
+/* ---------- fiche d'un courrier ---------- */
+async function openDoc(id, fresh){
+  const d = docs.find(x=>x.id===id); if(!d) return;
+  const noIA = sessionStorage.getItem('noia_'+id);
+  const dup = d.doublon_de ? docs.find(x=>x.id===d.doublon_de) : null;
+  const s = sheet(`<h2>${fresh?'✅ Courrier rangé':'Courrier'} <button class="x" data-close>✕</button></h2>
+   <div class="thumbs" id="th">${(d.fichiers||[]).map(()=>'<a>…</a>').join('')}</div>
+   ${dup?`<div class="box dup"><b>Doublon probable</b>Ce courrier ressemble à « ${esc(dup.titre)} » (${fdate(dup.date_document)||'même référence'}).
+      <div class="row" style="margin-top:10px"><button class="btn danger" id="dDel2">Supprimer ce doublon</button><button class="btn sec" id="dKeep">Ce n'est pas un doublon</button></div></div>`:''}
+   ${noIA?`<div class="box warn"><b>Lecture automatique pas encore activée</b>Remplis les cases ci-dessous à la main pour cette fois.</div>`:''}
+   ${d.resume?`<div class="box ia"><b>En résumé</b>${esc(d.resume)}</div>`:''}
+   ${d.action?`<div class="box warn"><b>Ce que tu dois faire</b>${esc(d.action)}</div>`:''}
+   <label class="f">Où en es-tu ?</label>
+   <div class="status" id="st">${Object.entries(STATUTS).map(([k,v])=>`<button data-k="${k}">${v.t}</button>`).join('')}</div>
+   <label class="f">Titre</label><input class="in" id="fT" value="${esc(d.titre)}">
+   <div class="row"><div><label class="f">Date limite</label><input class="in" id="fE" type="date" value="${d.echeance||''}"></div>
+        <div><label class="f">Montant (€)</label><input class="in" id="fM" inputmode="decimal" value="${d.montant??''}"></div></div>
+   <label class="f">Dossier</label><select class="in" id="fD"><option value="">Non classé</option>${dossiers.map(x=>`<option value="${x.id}" ${x.id===d.dossier_id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select>
+   <div class="row"><div><label class="f">Organisme</label><input class="in" id="fO" value="${esc(d.organisme)}"></div>
+        <div><label class="f">Type</label><select class="in" id="fC">${CATS.map(c=>`<option ${c===d.categorie?'selected':''}>${c}</option>`).join('')}</select></div></div>
+   <div class="row"><div><label class="f">Référence</label><input class="in" id="fR" value="${esc(d.reference)}"></div>
+        <div><label class="f">Date du courrier</label><input class="in" id="fDd" type="date" value="${d.date_document||''}"></div></div>
+   <label class="f">Ma note</label><textarea class="in" id="fN" placeholder="Ex. appelé le 16/12, payé par virement…">${esc(d.note)}</textarea>
+   <div style="height:14px"></div>
+   <button class="btn" id="dSave">Enregistrer</button>
+   <div style="height:10px"></div>
+   <button class="btn danger" id="dDel">Supprimer ce courrier</button>`);
+  let statut = d.statut;
+  const paintSt=()=>s.querySelectorAll('#st button').forEach(b=>{ const on=b.dataset.k===statut; b.classList.toggle('on',on); b.style.background=on?STATUTS[b.dataset.k].c:'#fff'; b.style.borderColor=on?STATUTS[b.dataset.k].c:'var(--line)'; });
+  s.querySelectorAll('#st button').forEach(b=>b.onclick=()=>{ statut=b.dataset.k; paintSt(); });
+  paintSt();
+
+  // miniatures
+  (d.fichiers||[]).forEach(async (p,i)=>{
+    const { data } = await sb.storage.from('scans').createSignedUrl(p, 3600);
+    const a = s.querySelectorAll('#th a')[i]; if(!a||!data) return;
+    a.href = data.signedUrl; a.target='_blank';
+    if(p.endsWith('.pdf')) a.textContent='📄 PDF'; else { a.textContent=''; a.style.backgroundImage=`url(${data.signedUrl})`; }
+  });
+
+  s.querySelector('#dSave').onclick=async()=>{
+    const m = s.querySelector('#fM').value.replace(/\s/g,'').replace(',','.');
+    const patch = { statut, titre:s.querySelector('#fT').value.trim()||'Courrier', echeance:s.querySelector('#fE').value||null,
+      montant: m===''?null:(isNaN(+m)?null:+m), dossier_id:s.querySelector('#fD').value||null, organisme:s.querySelector('#fO').value.trim()||null,
+      categorie:s.querySelector('#fC').value, reference:s.querySelector('#fR').value.trim()||null, date_document:s.querySelector('#fDd').value||null,
+      note:s.querySelector('#fN').value.trim()||null, updated_at:new Date().toISOString() };
+    patch.empreinte = normRef(patch.reference)||null;
+    const { error } = await sb.from('documents').update(patch).eq('id',id);
+    if(error){ toast('Enregistrement impossible'); return; }
+    sessionStorage.removeItem('noia_'+id);
+    s.remove(); await loadAll(); render(); toast('Enregistré');
+  };
+  const del = async ()=>{
+    if(!confirm('Supprimer définitivement ce courrier et ses photos ?')) return;
+    if((d.fichiers||[]).length) await sb.storage.from('scans').remove(d.fichiers);
+    await sb.from('documents').delete().eq('id',id);
+    s.remove(); await loadAll(); render(); toast('Supprimé');
+  };
+  s.querySelector('#dDel').onclick = del;
+  if(dup){
+    s.querySelector('#dDel2').onclick = del;
+    s.querySelector('#dKeep').onclick = async()=>{ await sb.from('documents').update({doublon_de:null}).eq('id',id); s.remove(); await loadAll(); render(); toast('OK, gardé'); };
+  }
+}
+
+/* ---------- démarrage ---------- */
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+document.addEventListener('visibilitychange', async ()=>{ if(!document.hidden && user){ await loadAll(); render(); } });
+boot();
+</script>
+</body>
+</html>
