@@ -501,28 +501,54 @@ async function processCourrier(pages){
     if(up.error) throw up.error;
     paths.push(path);
   }
-  let patch = { fichiers:paths, titre:'Courrier à compléter' };
-  try{
-    const payload = { today: todayISO(), dossiers: dossiers.map(d=>({id:d.id, nom:d.nom, type:d.type})), pages: [] };
-    for(const p of pages) payload.pages.push({ type: p.mime==='application/pdf'?'pdf':'image', data: await toB64(p.blob) });
-    const { data:ia, error:e2 } = await sb.functions.invoke('lire-courrier', { body: payload });
-    if(e2 || !ia || ia.error) throw (e2 || new Error(ia && ia.error));
-    patch = { ...patch,
-      titre: ia.titre || 'Courrier', organisme: ia.organisme || null, categorie: CATS.includes(ia.categorie)? ia.categorie : 'Courrier divers',
-      dossier_id: dossiers.some(d=>d.id===ia.dossier_id) ? ia.dossier_id : null,
-      reference: ia.reference || null, montant: (typeof ia.montant==='number') ? ia.montant : null,
-      date_document: validDate(ia.date_document), echeance: validDate(ia.echeance),
-      resume: ia.resume || null, action: ia.action || null,
-      statut: (ia.rien_a_faire ? 'classe' : 'a_traiter')
-    };
-    patch.empreinte = normRef(patch.reference) || null;
-    const dup = findDuplicate({ ...patch, id: row.id });
-    if(dup) patch.doublon_de = dup.id;
-  }catch(e){ console.warn('IA indisponible', e); patch.resume = null; patch._noIA = true; }
-  const noIA = patch._noIA; delete patch._noIA;
+  let patch = { fichiers:paths, titre:'Courrier à compléter' }, iaErr=null;
+  try{ Object.assign(patch, await readIA(pages, row.id)); }
+  catch(e){ console.warn('IA', e); iaErr = String(e.message||e); }
   await sb.from('documents').update(patch).eq('id', row.id);
-  if(noIA) sessionStorage.setItem('noia_'+row.id,'1');
+  if(iaErr) sessionStorage.setItem('noia_'+row.id, iaErr);
   return row.id;
+}
+/* Lecture par l'IA, avec un 2e essai automatique */
+async function callIA(payload){
+  let last;
+  for(let essai=0; essai<2; essai++){
+    try{
+      const { data:ia, error } = await sb.functions.invoke('lire-courrier', { body: payload });
+      if(error){ let msg=error.message; try{ const j=await error.context.json(); if(j&&j.error) msg=j.error; }catch(_){} throw new Error(msg); }
+      if(!ia || ia.error) throw new Error((ia&&ia.error)||'Réponse vide');
+      return ia;
+    }catch(e){ last=e; await new Promise(r=>setTimeout(r,1500)); }
+  }
+  throw last;
+}
+async function readIA(pages, id){
+  const payload = { today: todayISO(), dossiers: dossiers.map(d=>({id:d.id, nom:d.nom, type:d.type})), pages: [] };
+  for(const p of pages) payload.pages.push({ type: p.mime==='application/pdf'?'pdf':'image', data: await toB64(p.blob) });
+  const ia = await callIA(payload);
+  const patch = {
+    titre: ia.titre || 'Courrier', organisme: ia.organisme || null, categorie: CATS.includes(ia.categorie)? ia.categorie : 'Courrier divers',
+    dossier_id: dossiers.some(d=>d.id===ia.dossier_id) ? ia.dossier_id : null,
+    reference: ia.reference || null, montant: (typeof ia.montant==='number') ? ia.montant : (ia.montant&&!isNaN(parseFloat(String(ia.montant).replace(',','.')))? parseFloat(String(ia.montant).replace(/\s/g,'').replace(',','.')) : null),
+    date_document: validDate(ia.date_document), echeance: validDate(ia.echeance),
+    resume: ia.resume || null, action: ia.action || null,
+    statut: (ia.rien_a_faire ? 'classe' : 'a_traiter')
+  };
+  patch.empreinte = normRef(patch.reference) || null;
+  const dup = findDuplicate({ ...patch, id });
+  patch.doublon_de = dup ? dup.id : null;
+  return patch;
+}
+/* Relire un courrier déjà enregistré */
+async function relire(d){
+  const pages=[];
+  for(const p of (d.fichiers||[])){
+    const { data, error } = await sb.storage.from('scans').download(p);
+    if(error) throw error;
+    pages.push({ blob:data, mime: p.endsWith('.pdf')?'application/pdf':'image/jpeg' });
+  }
+  if(!pages.length) throw new Error('Aucune photo');
+  const patch = await readIA(pages, d.id);
+  await sb.from('documents').update(patch).eq('id', d.id);
 }
 function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'') ? s : null; }
 function findDuplicate(d){
@@ -566,11 +592,12 @@ async function openDoc(id, fresh){
   const d = docs.find(x=>x.id===id); if(!d) return;
   const noIA = sessionStorage.getItem('noia_'+id);
   const dup = d.doublon_de ? docs.find(x=>x.id===d.doublon_de) : null;
-  const s = sheet(`<h2>${fresh?'✅ Courrier rangé':'Courrier'} <button class="x" data-close>✕</button></h2>
+  const s = sheet(`<h2>${fresh?(noIA?'📄 Courrier enregistré':'✅ Courrier rangé'):'Courrier'} <button class="x" data-close>✕</button></h2>
    <div class="thumbs" id="th">${(d.fichiers||[]).map(()=>'<a>…</a>').join('')}</div>
    ${dup?`<div class="box dup"><b>Doublon probable</b>Ce courrier ressemble à « ${esc(dup.titre)} » (${fdate(dup.date_document)||'même référence'}).
       <div class="row" style="margin-top:10px"><button class="btn danger" id="dDel2">Supprimer ce doublon</button><button class="btn sec" id="dKeep">Ce n'est pas un doublon</button></div></div>`:''}
-   ${noIA?`<div class="box warn"><b>Lecture automatique pas encore activée</b>Remplis les cases ci-dessous à la main pour cette fois.</div>`:''}
+   ${(noIA||!d.resume)?`<div class="box warn"><b>${noIA?'La lecture automatique a échoué':'Pas encore lu par l\'IA'}</b>Touche « Relire » pour réessayer, ou remplis les cases à la main.${noIA?`<div style="font-size:12px;color:var(--muted);margin-top:6px">Détail : ${esc(noIA)}</div>`:''}
+      <div style="height:10px"></div><button class="btn" id="dRelire">🔄 Relire avec l'IA</button></div>`:''}
    ${d.resume?`<div class="box ia"><b>En résumé</b>${esc(d.resume)}</div>`:''}
    ${d.action?`<div class="box warn"><b>Ce que tu dois faire</b>${esc(d.action)}</div>`:''}
    <label class="f">Où en es-tu ?</label>
@@ -620,6 +647,10 @@ async function openDoc(id, fresh){
     s.remove(); await loadAll(); render(); toast('Supprimé');
   };
   s.querySelector('#dDel').onclick = del;
+  const rb=s.querySelector('#dRelire');
+  if(rb) rb.onclick=async()=>{ rb.disabled=true; rb.innerHTML='<span class="spin"></span> Lecture en cours…';
+    try{ await relire(d); sessionStorage.removeItem('noia_'+id); s.remove(); await loadAll(); render(); openDoc(id,true); }
+    catch(e){ console.error(e); sessionStorage.setItem('noia_'+id, String(e.message||e)); s.remove(); await loadAll(); render(); openDoc(id); toast('Toujours impossible. Envoie-moi une capture.'); } };
   if(dup){
     s.querySelector('#dDel2').onclick = del;
     s.querySelector('#dKeep').onclick = async()=>{ await sb.from('documents').update({doublon_de:null}).eq('id',id); s.remove(); await loadAll(); render(); toast('OK, gardé'); };
