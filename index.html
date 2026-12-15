@@ -340,10 +340,7 @@ const STATUTS = {
   echeancier:{t:'Échéancier', c:'var(--plan)'},
   classe:{t:'Classé', c:'var(--done)'}
 };
-const DEFAULT_DOS = [
-  {nom:'Perso', type:'perso', ordre:1},{nom:'Santé', type:'sante', ordre:2},{nom:'Taxi', type:'societe', ordre:3},
-  {nom:'EBM Environnement', type:'societe', ordre:4},{nom:'M26 Holding', type:'societe', ordre:5}
-];
+const DEFAULT_DOS = [ {nom:'Perso', type:'perso', ordre:1}, {nom:'Santé', type:'sante', ordre:2} ];
 const PALETTE = [['#eef4ff','#3538cd'],['#fdf2fa','#c11574'],['#ecfdf3','#027a48'],['#fff6ed','#c4320a'],['#f4f3ff','#5925dc'],['#f0f9ff','#026aa2'],['#fefbe8','#a15c07']];
 const SVG = {
   chev:P('<path d="m9 6 6 6-6 6"/>').replace('1.9','2.4'),
@@ -1087,6 +1084,13 @@ async function readIA(pages, id){
     dossier_id:dossiers.some(d=>d.id===ia.dossier_id)?ia.dossier_id:null, reference:ia.reference||null, montant:num(ia.montant),
     date_document:validDate(ia.date_document), echeance:validDate(ia.echeance), resume:ia.resume||null, action:ia.action||null,
     statut:ia.rien_a_faire?'classe':'a_traiter' };
+  /* courrier adressé à une société qui n'a pas encore de dossier : on le crée */
+  if(!patch.dossier_id && typeof ia.nouveau_dossier==='string' && ia.nouveau_dossier.trim()){
+    const nom=ia.nouveau_dossier.trim().slice(0,60), key=n=>n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+    let d=dossiers.find(x=>key(x.nom)===key(nom) || (key(x.nom).length>3 && (key(nom).includes(key(x.nom))||key(x.nom).includes(key(nom)))));
+    if(!d){ const { data } = await sb.from('dossiers').insert({nom, type:'societe', ordre:dossiers.length+1}).select().single(); if(data){ d=data; dossiers.push(d); toast(`Nouveau dossier créé : ${nom} 📁`); } }
+    if(d) patch.dossier_id=d.id;
+  }
   if(patch.categorie==='Santé' && (dosOf(patch.dossier_id)||{}).type==='societe') patch.categorie='CPAM';
   const raw=[patch.reference, ...(Array.isArray(ia.references)?ia.references:[])];
   const refs=[...new Set([...raw.map(normRef), ...raw.flatMap(digitRefs)].filter(r=>r.length>=6))];
