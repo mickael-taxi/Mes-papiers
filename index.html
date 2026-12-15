@@ -120,6 +120,11 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);
 .search svg{width:17px;height:17px;color:var(--sub);flex:none}
 .search input{border:0;background:none;outline:none;flex:1;font-size:16px;min-width:0}
 
+.hseg{margin:0 0 14px;padding:3px}
+.hseg .hm{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:7px 1px;font-size:12.5px;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;text-align:center}
+.hseg .hm small{font-size:11.5px;font-weight:700;opacity:.75;margin-top:2px}
+.hseg .hm.red{color:var(--late)}
+.hseg .hm.red.on{background:var(--late);color:#fff}
 /* onglets */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--tabbg);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--faint);width:64px;padding-top:2px}
@@ -279,7 +284,7 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);
 const CONFIG = window.CONFIG;
 const sb = supabase.createClient(CONFIG.url, CONFIG.key);
 let user=null, dossiers=[], docs=[];
-let nav={tab:'home'}, dueFilter='all', dosSeg='todo', query='';
+let homeMode='urgent', nav={tab:'home'}, dueFilter='all', dosSeg='todo', query='';
 const READING='Lecture en cours…';
 
 const CATS = ['Amende','URSSAF','CPAM','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
@@ -497,26 +502,28 @@ function vHome(){
   const urgent=docs.filter(d=>isOpen(d)||etat(d).k==='lecture').sort(byUrgency).slice(0,5);
   const ver=toVerify.list();
   const dateTxt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  const mode=LS.get('mp_home','all');
+  const mode=homeMode;
   const urg=docs.filter(d=>etat(d).k==='semaine').sort(byUrgency);
   const lateDocs=docs.filter(d=>etat(d).k==='retard').sort(byUrgency);
-  const switcher=`<div class="seg" style="margin:0 0 14px"><button style="flex:1" data-m="all" class="${mode==='all'?'on':''}">Tout</button><button style="flex:1" data-m="urgent" class="${mode==='urgent'?'on':''}">Cette semaine${urg.length?' · '+urg.length:''}</button><button style="flex:1" data-m="late" class="${mode==='late'?'on':''}">En retard${lateDocs.length?' · '+lateDocs.length:''}</button></div>`;
+  const monthDocs=docs.filter(d=>['semaine','mois'].includes(etat(d).k)).sort(byUrgency);
+  const sbtn=(m,t,n,red)=>`<button data-m="${m}" class="hm ${mode===m?'on':''} ${red?'red':''}">${t}<small>${n?n:'&nbsp;'}</small></button>`;
+  const switcher=`<div class="seg hseg">${sbtn('urgent','Cette semaine',urg.length)}${sbtn('month','Ce mois',monthDocs.length)}${sbtn('all','Tout','')}${sbtn('late','En retard',lateDocs.length,true)}</div>`;
   const inbox = ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:'';
-  if(mode==='urgent' || mode==='late'){
-    const late = mode==='late', list = late?lateDocs:urg, due=list.filter(isDue);
+  if(mode==='urgent' || mode==='late' || mode==='month'){
+    const late = mode==='late', month = mode==='month', list = late?lateDocs:(month?monthDocs:urg), due=list.filter(isDue);
     const next=docs.filter(d=>isOpen(d)&&d.echeance&&daysUntil(d.echeance)>7).sort((x,y)=>x.echeance.localeCompare(y.echeance))[0];
     $('#view').innerHTML = `
       <h1>Plio</h1><div class="date">${dateTxt}</div>
       ${switcher}${inbox}
       <div class="card hero">
-        <div class="lbl">${late?'Retards à régulariser':'À régler cette semaine'}</div>
-        <div class="big num" style="${list.length?'':'color:var(--done)'}">${list.length?euros(sum(due)):(late?'Aucun retard':'Rien cette semaine')}</div>
+        <div class="lbl">${late?'Retards à régulariser':(month?'À régler dans les 30 jours':'À régler cette semaine')}</div>
+        <div class="big num" style="${list.length?(late?'color:var(--late)':''):'color:var(--done)'}">${list.length?euros(sum(due)):(late?'Aucun retard':(month?'Rien ce mois-ci':'Rien cette semaine'))}</div>
         ${list.length?`<div style="color:var(--sub);font-size:14.5px">${plural(list.length,'courrier')}</div>`
-          :`<div style="color:var(--sub);font-size:14.5px">${late?'Tout est à jour 🎉':(next?`Prochaine échéance : ${esc(next.titre)}, ${etat(next).t.toLowerCase()}`:'Tout est à jour 🎉')}</div>`}
+          :`<div style="color:var(--sub);font-size:14.5px">${late?'Tout est à jour 🎉':(next&&!month?`Prochaine échéance : ${esc(next.titre)}, ${etat(next).t.toLowerCase()}`:'Tout est à jour 🎉')}</div>`}
       </div>
-      ${list.length?`<h3>${late?'En retard':'À traiter cette semaine'}</h3><div class="card list">${list.map(d=>docRow(d)).join('')}</div>`:''}
+      ${list.length?`<h3>${late?'En retard':(month?'À traiter ce mois-ci':'À traiter cette semaine')}</h3><div class="card list">${list.map(d=>docRow(d)).join('')}</div>`:''}
       ${list.length&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}`;
-    $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ LS.set('mp_home',b.dataset.m); render('f'); });
+    $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ homeMode=b.dataset.m; render('f'); });
     const bv=$('#bVer'); if(bv) bv.onclick=()=>openVerify(ver[0]);
     bindRows($('#view'));
     return;
@@ -541,7 +548,7 @@ function vHome(){
     <div class="card list">${urgent.length?urgent.map(d=>docRow(d)).join('')+(openN>5?`<button class="more" id="mAll">Tout voir (${openN})</button>`:''):`<div class="empty">Rien à traiter 🎉</div>`}</div>
     ${urgent.some(isOpen)&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}
   `;
-  $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ LS.set('mp_home',b.dataset.m); render('f'); });
+  $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ homeMode=b.dataset.m; render('f'); });
   $('#view').querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>{ dueFilter=b.dataset.due; go({tab:'due'},'f'); });
   const m=$('#mAll'); if(m) m.onclick=()=>{ dueFilter='all'; go({tab:'due'},'f'); };
   const bv=$('#bVer'); if(bv) bv.onclick=()=>openVerify(ver[0]);
