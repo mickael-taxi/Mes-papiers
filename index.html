@@ -284,7 +284,7 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);
 const CONFIG = window.CONFIG;
 const sb = supabase.createClient(CONFIG.url, CONFIG.key);
 let user=null, dossiers=[], docs=[];
-let homeMode='urgent', nav={tab:'home'}, dueFilter='all', dosSeg='todo', query='';
+let homeMode='urgent', nav={tab:'home'}, dueFilter='all', dosSeg='folders', query='';
 const READING='Lecture en cours…';
 
 const CATS = ['Amende','URSSAF','CPAM','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
@@ -615,11 +615,14 @@ function vOneDos(){
     <div class="dhead">${avatar(d)}<div><h1>${esc(d?d.nom:'Non classé')}</h1><div class="s">${plural(items.length,'courrier')}</div></div></div>
     <div class="duo"><div class="card"><div class="k">Reste à payer</div><div class="v num">${euros(sum(due))}</div></div>
       <div class="card"><div class="k">Payé en ${y}</div><div class="v num">${euros(paid)}</div></div></div>
-    <div class="seg"><button data-s="todo" class="${dosSeg==='todo'?'on':''}">À suivre · ${open.length}</button><button data-s="folders" class="${dosSeg==='folders'?'on':''}">Sous-dossiers · ${cats.length}</button></div>
+    <div class="seg"><button data-s="folders" class="${dosSeg==='folders'?'on':''}" style="flex:1">Sous-dossiers · ${cats.length}</button><button data-s="todo" class="${dosSeg==='todo'?'on':''}" style="flex:1">Tout voir · ${items.length}</button></div>
     <div id="dbody"></div>`;
   const body=$('#dbody');
   if(dosSeg==='todo'){
-    body.innerHTML = open.length?`<div class="card list" style="margin-top:12px">${open.map(x=>docRow(x,false)).join('')}</div>`:`<div class="card empty" style="margin-top:12px">Rien à suivre ici 👌</div>`;
+    const closed=items.filter(x=>!isOpen(x)&&etat(x).k!=='lecture').sort((a,b)=>(b.date_document||b.created_at||'').localeCompare(a.date_document||a.created_at||''));
+    body.innerHTML = items.length
+      ? `${open.length?`<h3>À suivre</h3><div class="card list">${open.map(x=>docRow(x,false)).join('')}</div>`:''}${closed.length?`<h3>Réglés & classés</h3><div class="card list">${closed.map(x=>docRow(x,false)).join('')}</div>`:''}`
+      : `<div class="card empty" style="margin-top:12px">Pas encore de courrier ici.</div>`;
   } else {
     body.innerHTML = cats.length?`<div class="card list" style="margin-top:12px">${cats.map(({c,items})=>{ const o=items.filter(isOpen).length; return `<button class="row" data-cat="${esc(c)}">${catIcon(c)}
         <span class="main"><div class="t">${esc(CAT_LABEL[c]||c)}</div><div class="s">${plural(items.length,'courrier')}${o?` · ${o} à suivre`:''}</div></span>
