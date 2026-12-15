@@ -155,6 +155,17 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);
 .namecard input{flex:1;border:0;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:16px;outline:none;min-width:0}
 .namecard button{background:var(--ink);color:var(--inv);border-radius:10px;padding:10px 14px;font-weight:650}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
+
+/* tuto d'installation */
+.inst{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
+.inst .box{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom) + 22px);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.inst h2{margin:8px 0 4px;font-size:24px;letter-spacing:-.4px}
+.inst p{color:var(--sub);margin:0 0 14px}
+.inst .st{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:8px}
+.inst .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--inv);display:flex;align-items:center;justify-content:center;font-weight:750;flex:none}
+.inst .ic{display:inline-flex;vertical-align:-5px;width:24px;height:24px;border-radius:7px;background:var(--soft);align-items:center;justify-content:center;margin:0 2px}
+.inst .ic svg{width:16px;height:16px}
+.inst .arrow{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);font-size:30px;animation:bob 1.4s ease-in-out infinite;z-index:86}
 /* onglets */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--tabbg);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--faint);width:64px;padding-top:2px}
@@ -749,6 +760,7 @@ function vSet(){
       <button class="row" id="sMany"><span class="av" style="background:var(--soft)">${SVG.stack}</span><span class="main"><div class="t">Rattrapage</div><div class="s">Plusieurs courriers d'un coup</div></span><span class="chev">${SVG.chev}</span></button>
       <button class="row" id="sName"><span class="av" style="background:var(--sun)">${mascot('happy',30)}</span><span class="main"><div class="t">Ton prénom</div><div class="s">${esc(LS.get('mp_name','')||'Pour que Plio te salue')}</div></span><span class="chev">${SVG.chev}</span></button>
       <button class="row" id="sShare"><span class="av" style="background:var(--soft)">${P('<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')}</span><span class="main"><div class="t">Partager Plio</div><div class="s">Envoyer le lien à ta famille</div></span><span class="chev">${SVG.chev}</span></button>
+      <button class="row" id="sInst"><span class="av" style="background:var(--soft)">${P('<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>')}</span><span class="main"><div class="t">Installer sur l'écran d'accueil</div><div class="s">Le tuto en 3 gestes</div></span><span class="chev">${SVG.chev}</span></button>
       <button class="row" id="sOnb"><span class="av" style="background:var(--soft)">${SVG.palette}</span><span class="main"><div class="t">Revoir le guide</div><div class="s">Scanner, couleurs, gestes</div></span><span class="chev">${SVG.chev}</span></button>
     </div>
     <h3>Les couleurs</h3>
@@ -757,14 +769,45 @@ function vSet(){
     </div>
     <div class="gap"></div><div class="gap"></div>
     <button class="btn sec" id="sOut">Se déconnecter</button>`;
-  $('#sDos').onclick=openDossiers; $('#sMany').onclick=openMany; $('#sOnb').onclick=onboarding; $('#sShare').onclick=shareApp; $('#sName').onclick=()=>{ const v=prompt('Ton prénom ?', LS.get('mp_name','')); if(v!==null){ LS.set('mp_name', v.trim()?v.trim().charAt(0).toUpperCase()+v.trim().slice(1):''); render(); } };
+  $('#sDos').onclick=openDossiers; $('#sMany').onclick=openMany; $('#sOnb').onclick=onboarding; $('#sShare').onclick=shareApp; $('#sInst').onclick=()=>installGuide(true); $('#sName').onclick=()=>{ const v=prompt('Ton prénom ?', LS.get('mp_name','')); if(v!==null){ LS.set('mp_name', v.trim()?v.trim().charAt(0).toUpperCase()+v.trim().slice(1):''); render(); } };
   $('#sOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+}
+
+
+/* ---------- tuto d'installation sur l'écran d'accueil ---------- */
+const isStandalone = () => window.navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const isAndroid = /android/i.test(navigator.userAgent);
+let installEvt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; });
+function installGuide(force){
+  if(isStandalone() || (!force && (LS.get('mp_inst_skip',0) > Date.now()))) return;
+  if(!isIOS && !isAndroid && !force) return;
+  const SH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  const steps = isIOS ? [
+      `Touche le bouton <b>Partager</b> <span class="ic">${SH}</span> de Safari, en bas de l'écran (ou en haut à droite sur iPad)`,
+      `Fais défiler et touche <b>Sur l'écran d'accueil</b> <span class="ic">${PLUS}</span>`,
+      `Touche <b>Ajouter</b> en haut à droite. C'est fini : ouvre Plio depuis son icône 🎉` ]
+    : [ `Touche le menu <span class="ic">${DOTS}</span> de Chrome, en haut à droite`,
+      `Touche <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>`,
+      `Confirme. C'est fini : ouvre Plio depuis son icône 🎉` ];
+  const o=document.createElement('div'); o.className='inst';
+  o.innerHTML=`<div class="box">${mascot('happy',64)}
+    <h2>Installe Plio sur ton téléphone</h2>
+    <p>Comme une vraie appli : une icône sur ton écran d'accueil, en 3 gestes.${isIOS?' Ouvre bien ce lien dans <b>Safari</b>.':''}</p>
+    ${installEvt?`<button class="btn" id="iNow">Installer Plio</button><div class="gap"></div>`:steps.map((t,i)=>`<div class="card st"><span class="n">${i+1}</span><span>${t}</span></div>`).join('')}
+    <div class="gap"></div><button class="btn sec" id="iLater">Plus tard</button></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#iLater').onclick=()=>{ LS.set('mp_inst_skip', Date.now()+3*24*3600*1000); o.remove(); };
+  const now=o.querySelector('#iNow'); if(now) now.onclick=async()=>{ installEvt.prompt(); await installEvt.userChoice; installEvt=null; o.remove(); };
 }
 
 /* ---------- partager l'appli ---------- */
 async function shareApp(){
   const url = location.href.split('#')[0].split('?')[0].replace(/beta\/.*$/,'').replace(/index\.html$/,'');
-  const text = "Je t'invite sur Plio : tu scannes ton courrier, l'appli le lit, le range et te rappelle les dates limites.\n\n1. Ouvre ce lien dans Safari\n2. Touche Partager, puis « Sur l'écran d'accueil »\n3. Crée ton compte (tes papiers restent privés, personne d'autre ne les voit)\n\n";
+  const text = "Je t'invite sur Plio 📬 Tu prends ton courrier en photo, l'appli le lit, le range et te rappelle les dates limites.\n\n👉 Ouvre le lien ci-dessous (dans Safari sur iPhone, dans Chrome sur Android) : Plio te montre comment l'installer en 3 gestes.\n\nEnsuite, crée ton compte. Tes papiers restent privés, personne d'autre ne les voit 🔒\n\n";
   if(navigator.share){ try{ await navigator.share({ title:'Plio', text, url }); return; }catch(e){ if(e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(text+url); toast('Lien copié : colle-le dans un message.'); }
   catch(e){ sheet('Partager Plio', `<p style="margin:0 0 10px">Copie ce lien et envoie-le par message :</p><div class="card" style="padding:14px 16px;word-break:break-all;user-select:all;-webkit-user-select:all">${esc(url)}</div>`); }
@@ -1223,6 +1266,7 @@ function openDoc(id){
 }
 
 /* ---------- démarrage ---------- */
+setTimeout(()=>installGuide(false), 1200);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(r=>{ r.update(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update(); }); }).catch(()=>{});
   let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded) return; reloaded=true; location.reload(); });
