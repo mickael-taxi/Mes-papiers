@@ -282,12 +282,13 @@ let user=null, dossiers=[], docs=[];
 let nav={tab:'home'}, dueFilter='all', dosSeg='todo', query='';
 const READING='Lecture en cours…';
 
-const CATS = ['Amende','URSSAF','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
-const CAT_LABEL = {'Amende':'Amendes','URSSAF':'URSSAF','Impôts / TVA':'Impôts & TVA','Banque / crédit':'Banque & crédits','Recouvrement / huissier':'Recouvrement & huissiers','Assurance':'Assurances','Santé':'Santé','Facture':'Factures','Administration':'Administration','Courrier divers':'Divers'};
+const CATS = ['Amende','URSSAF','CPAM','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
+const CAT_LABEL = {'Amende':'Amendes','URSSAF':'URSSAF','CPAM':'CPAM','Impôts / TVA':'Impôts & TVA','Banque / crédit':'Banque & crédits','Recouvrement / huissier':'Recouvrement & huissiers','Assurance':'Assurances','Santé':'Santé','Facture':'Factures','Administration':'Administration','Courrier divers':'Divers'};
 const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const CAT_ICON = {
   'Amende':P('<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M12 8.5v3.5M12 15v.1"/>'),
   'URSSAF':P('<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>'),
+  'CPAM':P('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/>'),
   'Impôts / TVA':P('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="m9 15 6-6"/><circle cx="9.3" cy="9.3" r="1"/><circle cx="14.7" cy="14.7" r="1"/>'),
   'Banque / crédit':P('<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h3"/>'),
   'Recouvrement / huissier':P('<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>'),
@@ -423,6 +424,8 @@ async function loadAll(){
   ]);
   if(d1.error||d2.error){ toast('Connexion impossible. Vérifie ton réseau.'); return; }
   dossiers=d1.data||[];
+  /* courriers Assurance maladie d'une société : sous-dossier CPAM */
+  (d2.data||[]).filter(d=>d.categorie==='Santé' && (dossiers.find(x=>x.id===d.dossier_id)||{}).type==='societe').forEach(d=>{ d.categorie='CPAM'; sb.from('documents').update({categorie:'CPAM'}).eq('id',d.id).then(()=>{}); });
   const local = new Map(docs.map(d=>[d.id,d]));
   docs=(d2.data||[]).map(d=> local.has(d.id) && local.get(d.id)._busy ? local.get(d.id) : d);
   try{ const n=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length; if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){}
@@ -973,6 +976,7 @@ async function readIA(pages, id){
     dossier_id:dossiers.some(d=>d.id===ia.dossier_id)?ia.dossier_id:null, reference:ia.reference||null, montant:num(ia.montant),
     date_document:validDate(ia.date_document), echeance:validDate(ia.echeance), resume:ia.resume||null, action:ia.action||null,
     statut:ia.rien_a_faire?'classe':'a_traiter' };
+  if(patch.categorie==='Santé' && (dosOf(patch.dossier_id)||{}).type==='societe') patch.categorie='CPAM';
   patch.empreinte=normRef(patch.reference)||null;
   const dup=findDuplicate({...patch,id}); patch.doublon_de=dup?dup.id:null;
   return patch;
