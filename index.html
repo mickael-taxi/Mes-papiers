@@ -535,8 +535,8 @@ function vHome(){
     ${switcher}
     ${ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:''}
     <div class="card hero">
-      <div class="lbl">À venir</div>
-      <div class="big num">${euros(tot)}</div>
+      <div class="lbl">Total à payer, retards compris</div>
+      <div class="big num">${euros(tot + sum(docs.filter(d=>isDue(d)&&etat(d).k==='retard')))}</div>
       ${docs.length?'':`<div class="ok">Scanne ton premier courrier avec le bouton noir</div>`}
       ${tot>0?`<div class="bar">${seg.filter(s=>s.v>0).map(s=>`<i style="width:${s.v/tot*100}%;background:${s.c}"></i>`).join('')}</div>
       <div class="leg">${seg.filter(s=>s.n>0).map(s=>`<button data-due="${s.k}"><span class="dot" style="background:${s.c}"></span>${s.t}<b class="num">${s.v?eurosK(s.v):plural(s.n,'courrier')}</b></button>`).join('')}</div>`:''}
