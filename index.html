@@ -125,6 +125,8 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);
 .hseg .hm small{font-size:11.5px;font-weight:700;opacity:.75;margin-top:2px}
 .hseg .hm.red{color:var(--late)}
 .hseg .hm.red.on{background:var(--late);color:#fff}
+.dseg{flex-wrap:wrap;background:none;padding:0;gap:7px;overflow:visible}.dseg button{flex:0 0 auto;background:var(--seg);padding:7px 12px;border-radius:99px;font-size:13.5px}.dseg button.on{background:var(--ink);color:var(--inv);box-shadow:none}.dseg .red{color:var(--late)}.dseg .red.on{background:var(--late);color:#fff}
+.latebtn{color:var(--late);background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:99px;padding:8px 14px;font-weight:650;font-size:14px}.latebtn.on{background:var(--late);color:#fff;box-shadow:none}
 /* onglets */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--tabbg);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--faint);width:64px;padding-top:2px}
@@ -284,7 +286,7 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);
 const CONFIG = window.CONFIG;
 const sb = supabase.createClient(CONFIG.url, CONFIG.key);
 let user=null, dossiers=[], docs=[];
-let homeMode='urgent', nav={tab:'home'}, dueFilter='all', dosSeg='folders', query='';
+let homeMode='urgent', nav={tab:'home'}, dueFilter='semaine', dosSeg='folders', query='';
 const READING='Lecture en cours…';
 
 const CATS = ['Amende','URSSAF','CPAM','Impôts / TVA','Banque / crédit','Recouvrement / huissier','Assurance','Santé','Facture','Administration','Courrier divers'];
@@ -494,12 +496,12 @@ function bindRows(root){
 function vHome(){
   setTop(`<span class="sp"></span><button class="ico" id="tSearch" aria-label="Rechercher">${SVG.search}</button>`);
   $('#tSearch').onclick=()=>go({tab:'dos', search:true});
-  const due = docs.filter(isDue), tot=sum(due), late=sum(due.filter(d=>etat(d).k==='retard'));
-  const seg = GROUPS.map(g=>({...g, t:g.k==='attente'?'Échéanciers en cours':g.t, c:g.k==='attente'?'var(--plan)':g.c, v:sum(due.filter(d=>etat(d).k===g.k)), n:due.filter(d=>etat(d).k===g.k).length}));
+  const due = docs.filter(d=>isDue(d)&&etat(d).k!=='retard'), tot=sum(due);
+  const seg = GROUPS.filter(g=>g.k!=='retard').map(g=>({...g, t:g.k==='attente'?'Échéanciers en cours':g.t, c:g.k==='attente'?'var(--plan)':g.c, v:sum(due.filter(d=>etat(d).k===g.k)), n:due.filter(d=>etat(d).k===g.k).length}));
   const y=String(new Date().getFullYear());
   const paidYear=sum(docs.filter(d=>d.statut==='paye' && (d.updated_at||d.created_at||'').startsWith(y)));
-  const openN=docs.filter(isOpen).length, weekN=docs.filter(d=>etat(d).k==='semaine').length;
-  const urgent=docs.filter(d=>isOpen(d)||etat(d).k==='lecture').sort(byUrgency).slice(0,5);
+  const openN=docs.filter(d=>isOpen(d)&&etat(d).k!=='retard').length, weekN=docs.filter(d=>etat(d).k==='semaine').length;
+  const urgent=docs.filter(d=>(isOpen(d)&&etat(d).k!=='retard')||etat(d).k==='lecture').sort(byUrgency).slice(0,5);
   const ver=toVerify.list();
   const dateTxt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   const mode=homeMode;
@@ -533,9 +535,9 @@ function vHome(){
     ${switcher}
     ${ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:''}
     <div class="card hero">
-      <div class="lbl">Reste à payer</div>
+      <div class="lbl">À venir</div>
       <div class="big num">${euros(tot)}</div>
-      ${late>0?`<div class="late">dont ${euros(late)} en retard</div>`:`<div class="ok">${docs.length?'Rien en retard':'Scanne ton premier courrier avec le bouton noir'}</div>`}
+      ${docs.length?'':`<div class="ok">Scanne ton premier courrier avec le bouton noir</div>`}
       ${tot>0?`<div class="bar">${seg.filter(s=>s.v>0).map(s=>`<i style="width:${s.v/tot*100}%;background:${s.c}"></i>`).join('')}</div>
       <div class="leg">${seg.filter(s=>s.n>0).map(s=>`<button data-due="${s.k}"><span class="dot" style="background:${s.c}"></span>${s.t}<b class="num">${s.v?eurosK(s.v):plural(s.n,'courrier')}</b></button>`).join('')}</div>`:''}
     </div>
@@ -557,17 +559,21 @@ function vHome(){
 
 /* ---------- Échéances ---------- */
 function vDue(){
-  setTop(`<span class="sp"></span>`);
-  const open=docs.filter(isOpen).sort(byUrgency);
-  const chips=[{k:'all',t:'Tout'}, ...GROUPS.filter(g=>open.some(d=>etat(d).k===g.k))];
-  if(!chips.some(c=>c.k===dueFilter)) dueFilter='all';
-  const list= dueFilter==='all'? open : open.filter(d=>etat(d).k===dueFilter);
+  const all=docs.filter(isOpen).sort(byUrgency), lateN=all.filter(d=>etat(d).k==='retard');
+  const open=all.filter(d=>etat(d).k!=='retard');
+  const SHORT={semaine:'Semaine',mois:'30 jours',plustard:'Plus tard',sansdate:'Sans date',attente:'Contestés'};
+  const chips=[...GROUPS.filter(g=>g.k!=='retard' && open.some(d=>etat(d).k===g.k)).map(g=>({...g,t:SHORT[g.k]})), {k:'all',t:'Tout'}];
+  if(dueFilter!=='retard' && !chips.some(c=>c.k===dueFilter)) dueFilter=chips[0].k;
+  const late = dueFilter==='retard';
+  setTop(`<span class="sp"></span><button class="latebtn ${late?'on':''}" id="bLate">En retard${lateN.length?' · '+lateN.length:''}</button>`);
+  $('#bLate').onclick=()=>{ dueFilter = late ? chips[0].k : 'retard'; vDue(); };
+  const list= late ? lateN : (dueFilter==='all'? open : open.filter(d=>etat(d).k===dueFilter));
   const groups=GROUPS.map(g=>({...g, items:list.filter(d=>etat(d).k===g.k)})).filter(g=>g.items.length);
   $('#view').innerHTML=`
-    <h1>Échéances</h1><div class="date">${plural(open.length,'courrier')} à suivre · ${euros(sum(open.filter(isDue)))}</div>
-    <div class="seg">${chips.map(c=>`<button data-f="${c.k}" class="${dueFilter===c.k?'on':''}">${c.t}</button>`).join('')}</div>
+    <h1 style="${late?'color:var(--late)':''}">${late?'En retard':'Échéances'}</h1><div class="date">${late?`${plural(lateN.length,'courrier')} · ${euros(sum(lateN.filter(isDue)))} à régulariser`:`${plural(open.length,'courrier')} à venir · ${euros(sum(open.filter(isDue)))}`}</div>
+    ${late?'':`<div class="seg dseg">${chips.map(c=>`<button data-f="${c.k}" class="${dueFilter===c.k?'on':''}">${c.t}</button>`).join('')}</div>`}
     ${groups.length?groups.map(g=>`<h3><span class="dot" style="background:${g.c}"></span>${g.t}${sum(g.items.filter(isDue))?' · '+eurosK(sum(g.items.filter(isDue))):''}</h3><div class="card list">${g.items.map(d=>docRow(d)).join('')}</div>`).join('')
-      :`<div class="card empty" style="margin-top:16px">Tout est à jour 👌</div>`}`;
+      :`<div class="card empty" style="margin-top:16px">${late?'Aucun retard 👌':'Rien à venir ici 👌'}</div>`}`;
   $('#view').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ dueFilter=b.dataset.f; vDue(); });
   bindRows($('#view'));
 }
