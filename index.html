@@ -428,7 +428,7 @@ async function loadAll(){
   (d2.data||[]).filter(d=>d.categorie==='Santé' && (dossiers.find(x=>x.id===d.dossier_id)||{}).type==='societe').forEach(d=>{ d.categorie='CPAM'; sb.from('documents').update({categorie:'CPAM'}).eq('id',d.id).then(()=>{}); });
   const local = new Map(docs.map(d=>[d.id,d]));
   docs=(d2.data||[]).map(d=> local.has(d.id) && local.get(d.id)._busy ? local.get(d.id) : d);
-  try{ const n=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length; if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){}
+  try{ const n=docs.filter(d=>etat(d).k==='semaine').length; if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){}
 }
 
 /* ---------- navigation ---------- */
@@ -493,28 +493,29 @@ function vHome(){
   const seg = GROUPS.map(g=>({...g, t:g.k==='attente'?'Échéanciers en cours':g.t, c:g.k==='attente'?'var(--plan)':g.c, v:sum(due.filter(d=>etat(d).k===g.k)), n:due.filter(d=>etat(d).k===g.k).length}));
   const y=String(new Date().getFullYear());
   const paidYear=sum(docs.filter(d=>d.statut==='paye' && (d.updated_at||d.created_at||'').startsWith(y)));
-  const openN=docs.filter(isOpen).length, weekN=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).length;
+  const openN=docs.filter(isOpen).length, weekN=docs.filter(d=>etat(d).k==='semaine').length;
   const urgent=docs.filter(d=>isOpen(d)||etat(d).k==='lecture').sort(byUrgency).slice(0,5);
   const ver=toVerify.list();
   const dateTxt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   const mode=LS.get('mp_home','all');
-  const urg=docs.filter(d=>['retard','semaine'].includes(etat(d).k)).sort(byUrgency);
-  const switcher=`<div class="seg" style="margin:0 0 14px"><button style="flex:1" data-m="all" class="${mode==='all'?'on':''}">Tout</button><button style="flex:1" data-m="urgent" class="${mode==='urgent'?'on':''}">Cette semaine${urg.length?' · '+urg.length:''}</button></div>`;
+  const urg=docs.filter(d=>etat(d).k==='semaine').sort(byUrgency);
+  const lateDocs=docs.filter(d=>etat(d).k==='retard').sort(byUrgency);
+  const switcher=`<div class="seg" style="margin:0 0 14px"><button style="flex:1" data-m="all" class="${mode==='all'?'on':''}">Tout</button><button style="flex:1" data-m="urgent" class="${mode==='urgent'?'on':''}">Cette semaine${urg.length?' · '+urg.length:''}</button><button style="flex:1" data-m="late" class="${mode==='late'?'on':''}">En retard${lateDocs.length?' · '+lateDocs.length:''}</button></div>`;
   const inbox = ver.length?`<button class="inbox" id="bVer"><span class="n">${ver.length}</span><span><div class="t">${ver.length>1?'Nouveaux courriers à vérifier':'Nouveau courrier à vérifier'}</div><div class="s">Un coup d'œil, un tap, c'est rangé</div></span>${SVG.chev}</button>`:'';
-  if(mode==='urgent'){
-    const uDue=urg.filter(isDue), uLate=sum(uDue.filter(d=>etat(d).k==='retard'));
+  if(mode==='urgent' || mode==='late'){
+    const late = mode==='late', list = late?lateDocs:urg, due=list.filter(isDue);
     const next=docs.filter(d=>isOpen(d)&&d.echeance&&daysUntil(d.echeance)>7).sort((x,y)=>x.echeance.localeCompare(y.echeance))[0];
     $('#view').innerHTML = `
       <h1>Plio</h1><div class="date">${dateTxt}</div>
       ${switcher}${inbox}
       <div class="card hero">
-        <div class="lbl">À régler sous 7 jours</div>
-        <div class="big num" style="${urg.length?'':'color:var(--done)'}">${urg.length?euros(sum(uDue)):'Rien cette semaine'}</div>
-        ${urg.length?(uLate>0?`<div class="late">dont ${euros(uLate)} déjà en retard</div>`:`<div class="ok">Rien en retard</div>`)
-          :`<div style="color:var(--sub);font-size:14.5px">${next?`Prochaine échéance : ${esc(next.titre)}, ${etat(next).t.toLowerCase()}`:'Tout est à jour 🎉'}</div>`}
+        <div class="lbl">${late?'Retards à régulariser':'À régler cette semaine'}</div>
+        <div class="big num" style="${list.length?'':'color:var(--done)'}">${list.length?euros(sum(due)):(late?'Aucun retard':'Rien cette semaine')}</div>
+        ${list.length?`<div style="color:var(--sub);font-size:14.5px">${plural(list.length,'courrier')}</div>`
+          :`<div style="color:var(--sub);font-size:14.5px">${late?'Tout est à jour 🎉':(next?`Prochaine échéance : ${esc(next.titre)}, ${etat(next).t.toLowerCase()}`:'Tout est à jour 🎉')}</div>`}
       </div>
-      ${urg.length?`<h3>À traiter cette semaine</h3><div class="card list">${urg.map(d=>docRow(d)).join('')}</div>`:''}
-      ${urg.length&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}`;
+      ${list.length?`<h3>${late?'En retard':'À traiter cette semaine'}</h3><div class="card list">${list.map(d=>docRow(d)).join('')}</div>`:''}
+      ${list.length&&!LS.get('mp_swiped',false)?`<p class="hint">Astuce : glisse un courrier ← pour « Payé », → pour « Contesté »</p>`:''}`;
     $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ LS.set('mp_home',b.dataset.m); render('f'); });
     const bv=$('#bVer'); if(bv) bv.onclick=()=>openVerify(ver[0]);
     bindRows($('#view'));
@@ -533,7 +534,7 @@ function vHome(){
     </div>
     <div class="stats">
       <div class="card stat"><div class="v num">${openN}</div><div class="k">À suivre</div></div>
-      <div class="card stat"><div class="v num" style="color:${weekN?'var(--late)':'inherit'}">${weekN}</div><div class="k">Cette semaine</div></div>
+      <div class="card stat"><div class="v num" style="color:${weekN?'var(--week)':'inherit'}">${weekN}</div><div class="k">Cette semaine</div></div>
       <div class="card stat"><div class="v num">${eurosK(paidYear)}</div><div class="k">Payé en ${y}</div></div>
     </div>
     <h3>À traiter en priorité</h3>
